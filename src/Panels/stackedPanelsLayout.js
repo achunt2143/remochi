@@ -234,7 +234,7 @@ function isSingleColumn(isNarrow, narrowBehavior) {
  * Returns:
  *   role        'active' | 'parent' | 'past' | 'ahead' | 'hidden'
  *               ('past': the nearest parent, collapsed to its `pastPx` sliver)
- *   left        number (px) or CSS string — left offset from the viewport
+ *   left        slot offset in px, before the ahead panel's 100% translation
  *   width       number (px) or CSS string (e.g. 'calc(100% - Npx)')
  *   opacity     0..1
  *   zIndex      stacking order (nearer-to-active columns render on top)
@@ -271,10 +271,16 @@ export function getPanelDescriptor({
   if (isSingleColumn(isNarrow, narrowBehavior)) {
     const ahead = index - activeIndex;
     const keepsPast = past > 0 && activeIndex > 0;
+    // Include the handle gutter in each slot. Moving the viewport itself
+    // would move the base by 20px when it becomes active again.
+    const gutter = activeIndex > (keepsPast ? 1 : 0) ? 20 : 0;
+    // Park each panel at its open width. Words and controls should not
+    // rewrap while the whole sheet is moving through the right edge.
+    const inset = (index > (past > 0 ? 1 : 0) ? 20 : 0) + (index > 0 ? past : 0);
     if (keepsPast && ahead === -1) {
       return {
         role: 'past',
-        left: 0,
+        left: gutter,
         // Tucked beneath the active panel by the overlap, like a parent.
         width: past + getOverlapPx(config),
         opacity: 1,
@@ -285,8 +291,8 @@ export function getPanelDescriptor({
     }
     return {
       role: isActive ? 'active' : ahead > 0 ? 'ahead' : 'hidden',
-      left: ahead > 0 ? '100%' : isActive && keepsPast ? past : 0,
-      width: isActive && keepsPast ? `calc(100% - ${past}px)` : '100%',
+      left: ahead >= 0 ? inset : 0,
+      width: inset ? `calc(100% - ${inset}px)` : '100%',
       opacity: isActive ? 1 : 0,
       zIndex: ahead >= 0 ? panelCount + 10 + ahead : 0,
       interactive: isActive,
@@ -354,12 +360,15 @@ export function getPanelDescriptor({
 
   // Ahead panels — waiting just past the active panel's right edge.
   const ahead = -distance;
+  const inset = getActiveInset({ reveal, activeIndex: index, config, pastPx });
   return {
     role: 'ahead',
-    left: '100%',
-    width: '100%',
+    left: inset,
+    width: `calc(100% - ${inset}px)`,
     opacity: 0,
-    zIndex: Math.max(0, panelCount - 20 - ahead),
+    // A departing panel still covers the previous one until it clears
+    // the right edge. Keep its depth above the new front during that slide.
+    zIndex: panelCount + 10 + ahead,
     interactive: false,
     visible: false,
   };
@@ -371,7 +380,9 @@ export function getPanelDescriptor({
 
 /** Resolve a descriptor's left/width (which may be '100%' / 'calc(...)' strings) to concrete px. */
 function resolvePanelPx(d, containerWidth) {
-  const left = typeof d.left === 'number' ? d.left : containerWidth;
+  // During a drag the descriptor already includes the off-screen
+  // translation. Resolve it here so the handle stays under the pointer.
+  const left = d.role === 'ahead' ? containerWidth : d.left;
   if (typeof d.width === 'number') return { left, width: d.width };
   if (d.width === '100%') return { left, width: containerWidth };
   const match = /calc\(100% - ([\d.]+)px\)/.exec(d.width);
@@ -395,8 +406,10 @@ export function blendPanelDescriptors(dFrom, dTo, t, containerWidth) {
     left: lerp(pxFrom.left, pxTo.left),
     width: lerp(pxFrom.width, pxTo.width),
     opacity: lerp(dFrom.opacity, dTo.opacity),
-    zIndex: t < 0.5 ? dFrom.zIndex : dTo.zIndex,
-    interactive: t < 0.5 ? dFrom.interactive : dTo.interactive,
+    // The pointer still owns the front sheet. Do not exchange depth or
+    // keyboard targets halfway through a gesture that may be cancelled.
+    zIndex: dFrom.zIndex,
+    interactive: dFrom.interactive,
     visible: dFrom.visible || dTo.visible,
   };
 }
@@ -429,7 +442,13 @@ export function getClosePreviewDescriptor({
   const layout = { index, panelCount, reveal, config, isNarrow, narrowBehavior, pastPx };
   const dFrom = getPanelDescriptor({ ...layout, activeIndex: fromIndex });
   const dTo = getPanelDescriptor({ ...layout, activeIndex: toIndex });
+  if (isSingleColumn(isNarrow, narrowBehavior) && index === toIndex) {
+    // Reveal the previous page in place, without reflowing its contents
+    // from the width of a peek on every pointermove.
+    return { ...dTo, role: 'revealing', zIndex: dFrom.zIndex, interactive: false };
+  }
   const d = blendPanelDescriptors(dFrom, dTo, progress, containerWidth);
+  d.role = dFrom.role;
   // The closing panel stays solid as it slides out, wide or narrow; the
   // stylesheet fades it only at the very end of the move (role 'ahead').
   if (isSingleColumn(isNarrow, narrowBehavior) || index === fromIndex) d.opacity = Math.max(dFrom.opacity, dTo.opacity);

@@ -1,6 +1,6 @@
 {
   "name": "remochi",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "A React component library - Mochi style components",
   "main": "dist/index.cjs",
   "module": "dist/index.esm.js",
@@ -30,6 +30,8 @@
     "build": "rollup -c && npm pack",
     "nubbin-diff": "node scripts/nubbin-diff/run.mjs",
     "spinner-diff": "node scripts/spinner-diff/build.mjs && node scripts/spinner-diff/serve.mjs",
+    "check:buttons": "node scripts/check-buttons.mjs",
+    "check:panels": "node scripts/check-panels.mjs",
     "check:tokens": "node scripts/check-tokens.mjs"
   },
   "keywords": [

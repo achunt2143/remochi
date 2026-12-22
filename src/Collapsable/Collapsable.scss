@@ -68,6 +68,19 @@
   }
 }
 
+// Externally triggered editors keep their controls aligned as space opens.
+.mochi-disclosure > .mochi-collapsable-body {
+  transition-timing-function: var(--mochi-ease-arrive, ease);
+  > .mochi-collapsable-content {
+    transform: none;
+    transition: opacity var(--mochi-duration-control, 200ms) var(--mochi-ease-arrive, ease);
+  }
+  &[aria-hidden="true"] {
+    transition-duration: var(--mochi-duration-collapse, 180ms);
+    > .mochi-collapsable-content { transition-duration: var(--mochi-duration-focus, 120ms); }
+  }
+}
+
 /* Item — individual content row */
 .mochi-collapsable-item {
   font-size: 14px;

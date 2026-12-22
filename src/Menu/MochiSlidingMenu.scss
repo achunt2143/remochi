@@ -11,8 +11,8 @@
 // so no per-theme blocks.
 .mochi-sliding-menu {
   // --animation-duration is only set when the `duration` prop is given.
-  --sliding-menu-duration:  var(--animation-duration, var(--mochi-duration-stack, 260ms));
-  --sliding-menu-ease:      var(--mochi-ease-forward, cubic-bezier(0.16, 1, 0.3, 1));
+  --sliding-menu-duration:  var(--animation-duration, var(--mochi-duration-stack, 360ms));
+  --sliding-menu-ease:      var(--mochi-ease-stack, cubic-bezier(0.24, 0.08, 0.22, 1));
   // The pane column; on a phone it leaves a strip of the page showing.
   --sliding-menu-width:     min(320px, 85vw);
   // Plain rounded corners (the field corner) on the side facing the page; the
@@ -219,15 +219,15 @@
   visibility: hidden;
   pointer-events: none;
   transition:
-    opacity    var(--animation-duration, var(--mochi-duration-stack, 260ms)) var(--mochi-ease-forward, cubic-bezier(0.16, 1, 0.3, 1)),
-    visibility 0s linear var(--animation-duration, var(--mochi-duration-stack, 260ms));
+    opacity    var(--animation-duration, var(--mochi-duration-stack, 360ms)) var(--mochi-ease-forward, cubic-bezier(0.16, 1, 0.3, 1)),
+    visibility 0s linear var(--animation-duration, var(--mochi-duration-stack, 360ms));
 
   &.mochi-sliding-menu-backdrop--open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
     transition:
-      opacity    var(--animation-duration, var(--mochi-duration-stack, 260ms)) var(--mochi-ease-forward, cubic-bezier(0.16, 1, 0.3, 1)),
+      opacity    var(--animation-duration, var(--mochi-duration-stack, 360ms)) var(--mochi-ease-forward, cubic-bezier(0.16, 1, 0.3, 1)),
       visibility 0s linear 0s;
   }
 }

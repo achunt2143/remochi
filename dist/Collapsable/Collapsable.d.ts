@@ -25,10 +25,11 @@ export default Collapsable;
  *
  * Children are rendered as-is — no automatic CollapsableItem wrapping.
  */
-declare function Collapsable({ title, children, isOpen, onToggle, defaultExpanded, className, ...rest }: {
+declare function Collapsable({ title, children, headerless, isOpen, onToggle, defaultExpanded, className, ...rest }: {
     [x: string]: any;
     title: any;
     children: any;
+    headerless?: boolean | undefined;
     isOpen: any;
     onToggle: any;
     defaultExpanded?: boolean | undefined;

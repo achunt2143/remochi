@@ -103,7 +103,7 @@ $mochi-panel-radius: 45px;
 // shows the rest of its content as it becomes the front panel: it fades in on
 // the arrival's easing. The Header was there all along and does not.
 .mochi-panel--arrived > .mochi-panel-body > :not(.mochi-header) {
-  animation: mochi-panel-arrive var(--mochi-duration-stack, 260ms) var(--mochi-ease-forward, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
+  animation: mochi-panel-arrive var(--mochi-duration-stage, 260ms) var(--mochi-ease-arrive, ease) backwards;
 }
 
 @keyframes mochi-panel-arrive {

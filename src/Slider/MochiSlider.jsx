@@ -23,7 +23,7 @@ const Track = styled.div`
   background: var(--mochi-slider-track, #a2a2a2);
   border-radius: var(--mochi-corner-pill, 9999px);
   position: relative;
-  margin: 42px 0 36px 0;
+  margin: ${({ $compact }) => $compact ? "0" : "42px 0 36px"};
 
   /* Taller tap area for the 5px track, like Mochi's .mochi-slider-taparea. */
   &::before {
@@ -128,6 +128,13 @@ const Bubble = styled.div.attrs({ className: "mochi-slider-bubble-wrap" })`
 `;
 
 const SliderRoot = styled.div`
+  /* Keep keyboard focus around the entire touch target when the value
+     is displayed alongside the slider. */
+  ${({ $compact }) => $compact && css`
+    display: grid;
+    align-items: center;
+    min-height: ${TAP_TARGET}px;
+  `}
   position: relative;
   user-select: none;
   touch-action: none;
@@ -152,6 +159,7 @@ export const MochiSlider = ({
   min = 0,
   max = 100,
   step = 1,
+  compact = false,
   onChange,
   style,
   onKeyDown: userOnKeyDown,
@@ -266,6 +274,7 @@ export const MochiSlider = ({
 
   return (
     <SliderRoot
+      $compact={compact}
       {...rest}
       style={{ width, ...style }}
       tabIndex={0}
@@ -273,13 +282,13 @@ export const MochiSlider = ({
       aria-valuenow={internalVal}
       aria-valuemin={min}
       aria-valuemax={max}
-      aria-valuetext={`${internalVal}`}
+      aria-valuetext={rest["aria-valuetext"] ?? `${internalVal}`}
       onKeyDown={(e) => {
         userOnKeyDown?.(e);
         if (!e.defaultPrevented) handleKeyDown(e);
       }}
     >
-      <Track ref={trackRef} width={width} onClick={handleTrackClick}>
+      <Track $compact={compact} ref={trackRef} width={width} onClick={handleTrackClick}>
         <Fill $percent={percent} $color={resolvedColor} $active={active} />
         <Thumb
           $percent={percent}
@@ -291,12 +300,14 @@ export const MochiSlider = ({
             startDrag(e);
           }}
         >
-          <Bubble $shown={active}>
-            <BubbleCanvas color={bubbleColor} />
-            <PopupText $shown={active}>
-              {internalVal}{min === 0 && max === 100 ? '%' : ''}
-            </PopupText>
-          </Bubble>
+          {!compact && (
+            <Bubble $shown={active}>
+              <BubbleCanvas color={bubbleColor} />
+              <PopupText $shown={active}>
+                {internalVal}{min === 0 && max === 100 ? '%' : ''}
+              </PopupText>
+            </Bubble>
+          )}
         </Thumb>
       </Track>
     </SliderRoot>

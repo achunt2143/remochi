@@ -9,6 +9,33 @@ import { Input as MochiInput } from '../Input';
 import { Divider } from '../Divider';
 import { useEscapeLayer, hasLayerAbove } from '../shared/escapeStack';
 
+/** The card for hosts that supply their own modal layer and focus management. */
+export const DialogSurface = React.forwardRef(function DialogSurface({
+  as: Root = 'div', title, titleProps, icon, actions, contentProps, children, closeButton,
+  size = 'default', tone = 'normal', className = '', ...rest
+}, ref) {
+  const id = useId();
+  const heading = titleProps?.id ?? id;
+  return (
+    <Root role="dialog" aria-modal="true" aria-labelledby={title ? heading : undefined}
+      tabIndex={-1} {...rest} ref={ref} data-tone={tone}
+      className={['mochi-dialog', 'mochi-dialog-' + size, tone !== 'normal' && 'mochi-dialog--' + tone, className].filter(Boolean).join(' ')}>
+      {title && (
+        <>
+          <div className="mochi-dialog-header" style={icon ? { alignItems: 'center' } : undefined}>
+            {icon}
+            <h2 {...titleProps} id={heading} className="mochi-dialog-title">{title}</h2>
+            {closeButton}
+          </div>
+          <Divider />
+        </>
+      )}
+      {children != null && <div {...contentProps} className="mochi-dialog-content">{children}</div>}
+      {actions && <div className="mochi-dialog-actions">{actions}</div>}
+    </Root>
+  );
+});
+
 const MochiDialog = ({
   isOpen = false,
   onClose,
@@ -83,7 +110,7 @@ const MochiDialog = ({
     // Custom actions array takes priority over type-based defaults
     if (actions?.length) {
       return (
-        <div className="mochi-dialog-actions">
+        <>
           {actions.map((action, i) => (
             <MochiButton
               key={i}
@@ -93,31 +120,29 @@ const MochiDialog = ({
               {action.label}
             </MochiButton>
           ))}
-        </div>
+        </>
       );
     }
 
     if (type === 'alert') {
       return (
-        <div className="mochi-dialog-actions">
+        <>
           <MochiButton onClick={handleConfirm}>{confirmText}</MochiButton>
-        </div>
+        </>
       );
     }
 
     if (type === 'confirm' || type === 'prompt') {
       return (
-        <div className="mochi-dialog-actions">
+        <>
           <MochiButton onClick={handleCancel}>{cancelText}</MochiButton>
           <MochiButton type={confirmType} onClick={handleConfirm}>{confirmText}</MochiButton>
-        </div>
+        </>
       );
     }
 
     return null;
   };
-
-  const toneClass = tone && tone !== 'normal' ? ` mochi-dialog--${tone}` : '';
 
   const dialog = (
     <div
@@ -126,34 +151,16 @@ const MochiDialog = ({
       onClick={handleOverlayClick}
       aria-hidden={!isOpen}
     >
-      <div
-        {...rest}
-        ref={dialogRef}
-        className={`mochi-dialog mochi-dialog-${size} mochi-dialog-${type}${toneClass}${className ? ` ${className}` : ''}`}
-        data-tone={tone}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={title ? titleId : undefined}
-        tabIndex={-1}
-      >
-        {title && (
-          <div className="mochi-dialog-header">
-            <h2 id={titleId} className="mochi-dialog-title">{title}</h2>
-            {showCloseButton && (
-              <button
-                type="button"
-                className="mochi-dialog-close"
-                onClick={onClose}
-                aria-label="Close dialog"
-              >
-                <span aria-hidden="true">&times;</span>
-              </button>
-            )}
-          </div>
+      <DialogSurface
+        {...rest} ref={dialogRef} title={title} titleProps={{ id: titleId }}
+        className={`mochi-dialog-${type} ${className ?? ''}`} size={size} tone={tone}
+        actions={renderActions()}
+        closeButton={showCloseButton && (
+          <button type="button" className="mochi-dialog-close" onClick={onClose} aria-label="Close dialog">
+            <span aria-hidden="true">&times;</span>
+          </button>
         )}
-        {title && <Divider />}
-
-        <div className="mochi-dialog-content">
+      >
           {type === 'prompt' ? (
             <>
               <div className="mochi-dialog-message">{children}</div>
@@ -170,10 +177,7 @@ const MochiDialog = ({
           ) : (
             children
           )}
-        </div>
-
-        {renderActions()}
-      </div>
+      </DialogSurface>
     </div>
   );
 

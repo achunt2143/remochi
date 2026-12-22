@@ -3,11 +3,6 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { MochiButton }      from '../Button/MochiButton';
 import { MochiSlider }      from '../Slider/MochiSlider';
 import { MochiProgressBar } from '../ProgressBar/MochiProgressBar';
-import {
-  FaPlay, FaPause,
-  FaVolumeUp, FaVolumeDown, FaVolumeMute,
-  FaExpand, FaCompress,
-} from 'react-icons/fa';
 import './MochiVideo.scss';
 
 const formatTime = (seconds) => {
@@ -156,12 +151,6 @@ const MochiVideo = ({
     }, 3000);
   };
 
-  const VolumeIcon = isMuted || volume === 0
-    ? FaVolumeMute
-    : volume < 0.5
-      ? FaVolumeDown
-      : FaVolumeUp;
-
   // Progress as 0-100 percentage for MochiProgressBar
   const progressPct = duration > 0 ? (currentTime / duration) * 100 : 0;
 
@@ -202,7 +191,7 @@ const MochiVideo = ({
             onClick={handlePlayPause}
             aria-label={isPlaying ? 'Pause' : 'Play'}
           >
-            {isPlaying ? <FaPause /> : <FaPlay />}
+            {isPlaying ? 'Pause' : 'Play'}
           </MochiButton>
 
           {/* ── Seek timeline (progress bar + pointer events) ── */}
@@ -231,7 +220,7 @@ const MochiVideo = ({
             onClick={handleMuteToggle}
             aria-label={isMuted ? 'Unmute' : 'Mute'}
           >
-            <VolumeIcon />
+            {isMuted ? 'Unmute' : 'Mute'}
           </MochiButton>
 
           {/* ── Volume slider ── */}
@@ -252,7 +241,7 @@ const MochiVideo = ({
             onClick={handleFullscreen}
             aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
           >
-            {isFullscreen ? <FaCompress /> : <FaExpand />}
+            {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
           </MochiButton>
 
         </div>

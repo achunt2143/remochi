@@ -34,30 +34,38 @@ recognisable and fixes what a modern browser and a modern audience need.
 
 It is the user's own library, and it is deliberately not a neutral design
 system. It has a point of view, and the point of view is a particular moment:
-the late 2000s and early 2010s, when interfaces were soft, rounded, a little
-glossy, and unashamedly friendly.
+the late 2000s and early 2010s, when a curve, a familiar typeface and a
+small response to a touch gave an interface its personality.
 
 ## 2. Character
 
-In one paragraph: remochi is **soft, friendly and a little old-fashioned on
-purpose**. Surfaces are rounded cards, not flat slabs. Buttons are words
-wrapped in brackets. Type is a humanist sans with an oblique for emphasis.
-Colour is quiet greys with two bright accents (a sky blue and a warm amber).
-Panels have a distinctive curved corner. It looks like webOS, not like
-Material, Fluent or iOS.
+Remochi feels soft, deliberate and slightly playful. Its warmth comes from
+humanist type, generous curves and the way a word responds when pressed.
+A page should be comfortable to read for a long time. The details that make
+it unmistakable are small enough to live with every day.
 
-Traits:
+At rest, let related things share a quiet matte ground. Read down the left
+edge of a list. The titles should line up and the subtitles should take a
+second glance. A heavier name and a little tint tell you where you are.
+The neighbourhood of that row stays still while you move the pointer.
+
+On press, the upright caps open a little and a line of colour appears
+under the word. As a panel arrives, its curved corner leaves a trace of
+where you came from. Give the response time to settle, then let the content
+become the most interesting thing on the screen again.
 
 - **Bracketed, typographic buttons.** The "( )" caps are the signature. A
   button is a bold oblique label between two upright brackets, with a thin
-  coloured bar that appears under the label when you press it.
+  coloured bar that appears under the label when you press it. Put only
+  words between the caps, including when a command opens a menu. Keep
+  symbols with the app, place or state they identify.
 - **Soft rounded surfaces**, with generous radii (16, 24, even pill). The one
   exception is the **scallop**: a single large curve on a panel's top-left
   corner (45 px), and the **nubbin** grabber on the panel's edge.
 - **Mochi type.** Light, uppercase headers; Medium body; Bold Oblique for
   buttons; Bold Italic for list items. See section 4.
-- **Two accents.** `#69cdff` (blue) for interaction, `#ffb80d` (amber) for
-  "on". Everything else is grey.
+- **Two accents.** Sky blue identifies interaction and amber marks an on
+  state. Use the theme’s text colours for labels, including on a tinted row.
 - **Friendly motion.** Short fades and gentle springs (the dialog rises 8 px
   and scales from 0.97 over 0.22 s). Nothing flashy.
 - **webOS conventions kept:** affirmative (green) for the positive choice,
@@ -85,23 +93,24 @@ The two themes, light and dark (`theme.scss`):
 | `--color-surface` | `#ffffff` | `#2a2a2a` |
 | `--color-surface-elevated` | `#fafafa` | `#333333` |
 | `--color-text` | `#1a1a1a` | `#ffffff` |
-| `--color-text-secondary` | `#555555` | `#a0a0a0` |
+| `--color-text-secondary` | `#555555` | `#c0c0c0` |
+| `--mochi-primary-text` | `#ffffff` | `#101820` |
 | `--color-text-muted` | `#888888` | `#666666` |
 | `--color-primary` | `#357099` (was `#4a8bc2` before 0.6.0; 5.3:1 on white) | `#5ab8f5` |
 | `--color-border` | `rgba(0,0,0,0.12)` | `#646464` |
-| `--color-success` | `#388e3c` | `#4caf50` |
+| `--color-success` | `#2e7d32` | `#4caf50` |
 | `--color-warning` | `#e65100` | `#ff9800` |
 | `--color-error` | `#c62828` | `#ef5350` |
 | `--mochi-panel-bg` | `#f5f5f5` | `#404040` |
 | `--mochi-panel-border` | `#666666` | `#333333` |
 | `--mochi-pane-edge` (0.6.0) | `#cccccc` | `#333333` |
-| `--mochi-panel-text-muted` (0.6.0) | the muted text | `#c0c0c0` (5.6:1 on a dark panel) |
+| `--mochi-panel-text-muted` (0.6.0) | the muted text | `#d0d0d0` |
 | `--mochi-focus-ring` (0.6.0) | the primary (3:1 on light) | the accent |
 | `--mochi-dialog-bg` | `#f5f5f5` | `#333333` |
 | `--mochi-dialog-ring` | `rgba(0,0,0,0.10)` | `rgba(255,255,255,0.14)` |
 | `--mochi-overlay` (scrim) | `rgba(8,10,24,0.36)` | `rgba(4,6,14,0.56)` |
 | `--mochi-field-bg` | the surface | `#606060` |
-| `--mochi-button-text` | `#333333` | `#a0a0a0` (`#b4b4b4` inside a panel) |
+| `--mochi-button-text` | `#333333` | `#c8c8c8` |
 | `--mochi-surface-material` | `var(--mochi-panel-bg)` | `var(--mochi-panel-bg)` |
 
 Constant across themes, on `:root`:
@@ -211,17 +220,26 @@ remochi ships about 25 groups of components. The ones that carry the identity:
 
 | Component | Character |
 |---|---|
-| **Button** | `appearance="caps"` (default): "( )" brackets in upright Mochi Bold around a Bold Oblique label; pressing spreads the brackets and shows a bar in `--mochi-accent` (or the variant's colour). Variants: `normal`, `warning`, `affirmative`, `blue`, `disabled`, `dropdown`. Buttons never submit forms. |
+| **Button** | `appearance="caps"` (default): "( )" brackets in upright Mochi Bold around a Bold Oblique label; pressing spreads the brackets and shows a bar in `--mochi-accent` (or the variant's colour). Variants: `normal`, `warning`, `affirmative`, `blue`, `disabled`, `dropdown`. Buttons submit forms only with an explicit <code>htmlType="submit"</code>. |
 | **Button `drop`** | `appearance="drop"` (0.5.0): a shaped pill, `--mochi-corner` radius, panel background, `8px 20px` padding. Not a Mochi thing; a modern alternative. Off by default. |
+| **ToolButton** | A small, named action attached to an object, such as clearing a search field. Give a symbol an accessible name. |
+| **TileButton** | The picture and its caption share one focus stop and one hit area. |
+| **FilterButton** | Use a baseline for a strip of views and a soft fill for independently selectable filters. A count stays beside its label as selection moves. |
+| **Breadcrumb, IndexBar** | Show a path from left to right or jump to a named section. Keep unavailable letters in place so the index stays predictable. |
+| **Item** | The whole row can open a destination. When a row holds a switch, let the switch take focus on its own. |
+| **WizardText, DialogSurface** | Carry the wizard’s title and description or a dialog’s header, divider, body and actions into a custom host. The dialog host owns focus and dismissal. |
 | **Repanel, RepanelStack, FloatingPanel** | The scallop: a 45 px top-left curve (`--mochi-scallop`), the nubbin grabber on the left edge, inset-shadow variant. In a stack the column behind runs 45 px under the one in front. The pane has a 1 px left edge (`--mochi-pane-edge`) and no stack shadow; the base pane is square. The nubbin is drawn in code over the panel edge, kept outside the clipped body. RepanelStack keeps a left sliver of the past and shows a right peek of the predicted next panel. |
 | **Dialog** | A centred card over a scrim with a 6 px inset; a Mochi Light title (18 px), a divider, content, then centred buttons. `tone`: `normal`, `warning`, `error` (a 2 px coloured line along the top). Becomes a one-handed bottom sheet below 768 px. |
 | **PopupPanel** | Contextual popup, 2 px `#646464` border, the field corner (24 px; the corner a corner nubbin sits on is square), a drawn nubbin pointing at its anchor that the popup grows from, fade in 0.22 s (a plain fade under Reduced). |
 | **Spinner** | Drawn in code as an SVG, traced from the original animation: a red circle, a blue square and a yellow triangle (light and dark, normal and large). Reduced holds each shape with a 150 ms crossfade; Off is a still circle. The mark Pyxis took its window controls from. |
 | **Toggle, Checkbox, Radio** | Amber `--mochi-selected` when on, `--mochi-toggle-track` grey when off. |
-| **Slider, ProgressBar** | `--mochi-accent` fill, a bubble popup on the slider knob. |
+| **Slider, ProgressBar** | `--mochi-accent` fill, a bubble popup on the slider knob. When the value is already visible, use `compact` to keep the 54 px target and omit the bubble. |
 | **Input** | 24 px radius, accent border on focus. |
 | **Header, Subheader, Label** | Header is Mochi Light, uppercase (`display` size in 0.6.0). Pure CSS flex sizing since 0.5.1. Label is the section nameplate. |
-| **Item, List, ListItem, Wizard, Table, Dropdown, Menu, Pagination, Badge, Divider, NubbinDivider, Video, ...** | Same rules: soft radii, grey surfaces, bold-italic list items. |
+| **Divider** | A quiet rule between neighbouring regions. |
+| **NubbinDivider** | A pointed seam for two things that belong together. Aim the point at the source, such as a portrait above its details. |
+| **WordDivider** | A short, oblique label between two dotted rules. Use it at a meaningful break in one sequence. “Earlier” belongs above the first older result only while the preceding group is visible. Keep the line out of the tap and tab order. |
+| **List, ListItem, Wizard, Table, Dropdown, Menu, Pagination, Badge, Video, ...** | Same rules: soft radii, grey surfaces, bold-italic list items. |
 
 ---
 

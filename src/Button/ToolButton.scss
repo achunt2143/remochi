@@ -1,0 +1,22 @@
+.mochi-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--mochi-tool-size);
+  height: var(--mochi-tool-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--mochi-duration-control) var(--mochi-ease-forward),
+    color var(--mochi-duration-control) var(--mochi-ease-forward);
+  &:hover:enabled { background-color: var(--mochi-hover); }
+  &:active:enabled { background-color: var(--mochi-active); }
+  &:disabled { cursor: default; opacity: var(--mochi-disabled-opacity); }
+  &:focus-visible { outline: 2px solid var(--mochi-focus-ring); outline-offset: 1px; }
+}

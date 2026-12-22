@@ -1,3 +1,73 @@
+# Remochi v0.7.0 — 2026-12-21
+
+This release adds the small controls an app needs around its content (tools, filters, tiles, paths and an index), makes panels slide on transforms with the panel behind them kept alive, and raises contrast in both themes.
+
+**This release has visible and behavior changes — see [Upgrading from 0.6.x](#upgrading-from-06x) before bumping.**
+
+## Highlights
+
+### New components
+
+- **`ToolButton`.** A small action attached to an object, such as clearing a search field. `size` defaults to 30. Give a symbol an `aria-label`.
+- **`TileButton`.** A picture or preview and its `caption` as one focus stop and one hit area.
+- **`FilterButton`.** A toggle or tab with `active`, an optional `count`, and `appearance` `"soft"` (independent filters) or `"line"` (a strip of views).
+- **`Breadcrumb`.** One step of a path, with `current` and `first`.
+- **`IndexBar`.** Jump targets such as A to Z. Unavailable entries stay in place, disabled.
+- **`WordDivider`.** A short oblique word between two dotted rules, for a break in one sequence ("Earlier").
+- **`DialogSurface`** and **`WizardText`.** The `Dialog` card and a `Wizard` step's title and description, for hosts that supply their own overlay, focus and dismissal.
+
+### New properties
+
+- `Avatar` `initials`; `Slider` `compact` (no bubble, 54px target); `Collapsable` `headerless` (another control owns the disclosure); `Wizard` `finishLabel` and `finishVariant`; `Item` `variant="plain"` and `iconLabel`.
+- `mochi-navigation`, a class for the container of a column of `Item`s: a continuous list with one mark for the current place.
+- `data-appearance="inline"` on `Input`, for a field inside an existing search surface.
+
+### Panels and motion
+
+- **Sheets travel on transforms.** A `RepanelStack` panel arrives over 360ms (`--mochi-duration-stack`) and returns over 300ms (`--mochi-duration-return`) on the new `--mochi-ease-stack`. A panel mounted as it opens enters from the same place as one already mounted, and a reversed slide continues from where it is.
+- **The panel behind stays alive.** In a single column the previous panel keeps its contents, scroll and sessions. Panels that are not in use are `inert`, so Tab and `focus()` cannot reach them.
+- **Drags cancel cleanly** on a lost pointer, a window blur, a resize across the breakpoint or outside navigation. A second pointer no longer disturbs a drag.
+- `Toggle` first appears in its saved position, with no slide after mounting. `Button`'s press bar and `NubbinDivider` are laid out by CSS, with nothing measured in script.
+- With motion Off, a pressed `Button` keeps its bar and moves nothing.
+- New tokens: `--mochi-duration-return`, `--mochi-duration-stage`, `--mochi-duration-collapse`, `--mochi-ease-stack`.
+
+### Accessibility
+
+- `Button` and `ViewSelectButton` hide their caps from assistive technology: the name is "Save", not "(Save)".
+- `Radio` keeps a real, focusable input, so arrow keys, grouping and forms work, with a visible focus ring.
+- `Item` is one keyboard stop and one hit area. An icon is a separate control only when it has `onIconClick`.
+- `DateInput`, `Dropdown` and `NumberInput` pass `aria-label` to the control itself. `DateInput` opens with Enter and Space. `Wizard` steps answer the keyboard and mark the current step.
+
+### Contrast
+
+- Dark muted text is `#c0c0c0` (`#d0d0d0` on a panel) and dark button ink is `#c8c8c8`. Dark `--mochi-primary-text` is `#101820`, which reads on the sky blue fill. Light success is `#2e7d32`.
+- Each `Badge` variant takes its own ink. `check:tokens` now checks those pairs.
+
+### Build and tooling
+
+- `npm run check:buttons` checks the shipped `Button` markup. `npm run check:panels` drives `RepanelStack` in a browser (`BROWSER=firefox`, or `CHROMIUM_PATH` for an installed Chrome). Run both after `build:lib`.
+- The design guide, component guide and `IDENTITY.md` are revised to match.
+
+### Fixes
+
+- `NubbinDivider` no longer collapses in a scrolling flex column.
+- `Spinner` no longer reads a frame before its first one.
+- Focusing an input in an arriving panel no longer scrolls the whole stack sideways.
+- A long `Wizard` step no longer leaves the next one scrolled down.
+
+## Upgrading from 0.6.x
+
+| Change | What to do |
+| --- | --- |
+| `Button` `type="dropdown"` draws no chevron: only words go between the caps. | Nothing, or put your own mark beside the button. |
+| `Video` controls are words ("Play", "Mute", "Fullscreen") instead of icons. | Update anything that looked for the icons. |
+| An `Item`'s icon is part of the row unless you pass `onIconClick`. | Pass `onIconClick` (and `iconLabel`) for an icon with its own action. |
+| Panels and `SlidingMenu` take 360ms to arrive (they took 260ms). | Set `--mochi-duration-stack` and `--mochi-duration-return` through `tokens`. |
+| In a single column, a covered panel stays mounted and `inert`. | Stop work that should pause while a panel is covered yourself; do not rely on unmounting. |
+| Dark text, dark `--mochi-primary-text` and light success colours changed. | Override the tokens to restore the old values. |
+
+---
+
 # Remochi v0.6.0 — 2026-11-25
 
 This release brings remochi in line with the Mochi / webOS design guide and the Pyxis identity: a lighter pane, peeks and width classes on `RepanelStack`, signature corners (the waterdrop as an accent), a new `Avatar` and `Label`, colour jobs with contrast floors and greyscale cues, three motion modes (Full, Reduced, Off), and high-contrast and reduced-transparency modes. It also carries the work from the fix branch that 0.5.1 never shipped: nubbins, divider caps and the grabber are drawn in code, and the `Spinner` is an SVG. The PNG and GIF sprites are gone from `src`.

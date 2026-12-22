@@ -167,29 +167,31 @@ const Repanel = ({
   // padding box, which is what the CSS inset shadow is drawn in).
   const haloed = handle && resolvedVariant === 'shadow';
   const panelRef = useRef(null);
-  const [panelSize, setPanelSize] = useState(null);
-  useLayoutEffect(() => {
-    const el = panelRef.current;
-    if (!haloed || !el) { setPanelSize(null); return undefined; }
-    const measure = () => setPanelSize((prev) => (
-      prev && prev.w === el.clientWidth && prev.h === el.clientHeight ? prev : { w: el.clientWidth, h: el.clientHeight }
-    ));
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [haloed]);
-
-  // The grabber's line is as thick as the panel's left edge. Read from the
-  // computed border, in the layout pass, so it is never painted at another
-  // width (and follows --mochi-pane-edge-width however a host sets it).
+  // Only the nearest four blur radii affect the handle. Start with that
+  // bounded outline and refine short panels after the browser lays them out.
+  // Reading a new inspector's clientWidth in a layout effect forces the entire
+  // stack to reflow before the first frame can be handed to the compositor.
+  const [panelSize, setPanelSize] = useState({ w: HALO.reach + 4 * HALO.sigma, h: HALO.rise + 4 * HALO.sigma });
   const [edgeWidth, setEdgeWidth] = useState(EDGE_WIDTH);
   useLayoutEffect(() => {
     const el = panelRef.current;
-    if (!handle || !el) return;
-    const w = parseFloat(getComputedStyle(el).borderLeftWidth);
-    setEdgeWidth((prev) => (w > 0 && prev !== w ? w : prev));
-  }, [handle]);
+    if (!handle || !el) return undefined;
+    const measure = () => {
+      const border = parseFloat(getComputedStyle(el).borderLeftWidth);
+      if (border > 0) setEdgeWidth(border);
+      if (!haloed) return;
+      const w = Math.min(el.clientWidth, HALO.reach + 4 * HALO.sigma);
+      const h = Math.min(el.clientHeight, HALO.rise + 4 * HALO.sigma);
+      setPanelSize(prev => prev.w === w && prev.h === h ? prev : { w, h });
+    };
+    if (typeof ResizeObserver === 'undefined') {
+      measure();
+      return undefined;
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [handle, haloed]);
 
   // A door shows only its Header. Children are keyed the same either way
   // (Children.map), so the Header is the same node when the door opens.
@@ -225,7 +227,7 @@ const Repanel = ({
     >
       {/* Under the body, like the CSS halo it continues: the body has no
           background and clips to the panel, so it never covers the bump. */}
-      {haloed && panelSize && <ShadowHandle panelWidth={panelSize.w} panelHeight={panelSize.h} edgeWidth={edgeWidth} />}
+      {haloed && <ShadowHandle panelWidth={panelSize.w} panelHeight={panelSize.h} edgeWidth={edgeWidth} />}
       <div className="mochi-panel-body">{shown}</div>
       {peeking && (sequence || hint != null) && (
         <div className="mochi-panel-clue" aria-hidden="true">

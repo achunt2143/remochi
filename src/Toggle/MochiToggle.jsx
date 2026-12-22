@@ -18,9 +18,6 @@ import './MochiToggle.scss';
  *   onContent      {string}   Label shown when on (default: 'On')
  *   offContent     {string}   Label shown when off (default: 'Off')
  */
-// Resting knob width — keep in step with .mochi-toggle-button-knob.
-const KNOB_WIDTH = 20;
-
 const MochiToggle = React.forwardRef(({
   value = false,
   checked,
@@ -43,41 +40,10 @@ const MochiToggle = React.forwardRef(({
 }, ref) => {
   const resolvedValue = checked !== undefined ? checked : value;
   const [isOn, setIsOn] = useState(resolvedValue);
-  const trackRef = useRef(null);
-  // The track is the root element; hand it to the caller's ref as well.
-  const setTrackRef = useCallback((node) => {
-    trackRef.current = node;
-    if (typeof ref === 'function') ref(node);
-    else if (ref) ref.current = node;
-  }, [ref]);
-  const knobRef  = useRef(null);
-
   // Sync controlled prop (honors either checked or value)
   useEffect(() => {
     setIsOn(checked !== undefined ? checked : value);
   }, [checked, value]);
-
-  // Calculate knob travel and apply via translateX
-  // Mirrors Enyo's calcKnob: onXPos = trackWidth - knobWidth - (marginLeft * 2)
-  const applyKnobPosition = useCallback((on) => {
-    if (!trackRef.current || !knobRef.current) return;
-    const trackW = trackRef.current.offsetWidth;
-    // The knob's resting width, not its measured one: while the toggle is held
-    // the knob is squished 4px wider, and measuring that left On 4px short.
-    const xPos   = on ? trackW - KNOB_WIDTH - 4 : 0; // 4 = margin 2px * 2
-    knobRef.current.style.transform = `translateX(${xPos}px)`;
-  }, []);
-
-  useEffect(() => {
-    applyKnobPosition(isOn);
-  }, [isOn, applyKnobPosition]);
-
-  // Recalc on resize (mirrors resizeHandler)
-  useEffect(() => {
-    const ro = new ResizeObserver(() => applyKnobPosition(isOn));
-    if (trackRef.current) ro.observe(trackRef.current);
-    return () => ro.disconnect();
-  }, [isOn, applyKnobPosition]);
 
   // Latest value, readable from pointer/key handlers between renders.
   const isOnRef = useRef(isOn);
@@ -134,7 +100,7 @@ const MochiToggle = React.forwardRef(({
   return (
     <div
       {...rest}
-      ref={setTrackRef}
+      ref={ref}
       className={classes}
       style={{ backgroundColor: isOn ? colorActive : colorInactive, ...style }}
       role="switch"
@@ -178,7 +144,9 @@ const MochiToggle = React.forwardRef(({
       </span>
 
       {/* Sliding white knob */}
-      <span ref={knobRef} className="mochi-toggle-button-knob" />
+      <span className="mochi-toggle-travel" aria-hidden="true">
+        <span className="mochi-toggle-button-knob" />
+      </span>
     </div>
   );
 });

@@ -109,7 +109,7 @@
   }
 
   &-subtitle {
-    color: var(--mochi-text-muted);
+    color: var(--mochi-panel-text-muted, var(--mochi-text-muted));
     font-size: 14px;
     white-space: nowrap;
     overflow: hidden;
@@ -118,7 +118,7 @@
 
   &-body {
     margin-top: 8px;
-    color: var(--mochi-text-muted);
+    color: var(--mochi-panel-text-muted, var(--mochi-text-muted));
     font-size: 14px;
     line-height: 1.5;
   }
@@ -127,7 +127,7 @@
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    color: var(--mochi-text-muted);
+    color: var(--mochi-panel-text-muted, var(--mochi-text-muted));
     font-size: 14px;
   }
 
@@ -182,4 +182,44 @@
       border-top: 1px solid var(--mochi-border);
     }
   }
+}
+
+// A navigation column is a continuous list. Keep the same hit area and
+// outline position as a standalone Item, with a single mark for location.
+.mochi-navigation .mochi-item {
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+
+  &.hoverable:hover:not(.disabled) {
+    background: var(--mochi-hover);
+    border-color: transparent;
+  }
+
+  &.selected,
+  &.selected.hoverable:hover:not(.disabled) {
+    background: var(--mochi-accent-soft, var(--mochi-primary-soft));
+    box-shadow: inset 3px 0 var(--mochi-primary);
+    .mochi-item-title { font-style: italic; }
+  }
+
+  .mochi-item-icon:not([role='button']) {
+    border-color: transparent;
+    background: transparent;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--mochi-focus-ring, var(--mochi-primary));
+    outline-offset: -2px;
+  }
+}
+
+.mochi-item-plain {
+  min-width: 0;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color var(--mochi-duration-control) var(--mochi-ease-forward);
+  &:focus-visible { outline: 2px solid var(--mochi-focus-ring); outline-offset: -2px; }
+  &:where(.hoverable:hover) { background-color: var(--mochi-hover); }
+  &:where([aria-pressed=true], [aria-selected=true]) { background-color: var(--mochi-primary-soft); }
+  &[aria-disabled=true] { opacity: var(--mochi-disabled-opacity); cursor: default; }
 }

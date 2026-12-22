@@ -26,6 +26,8 @@ const MochiWizard = ({
   onCompletedStepsChange,
   showStepNumbers = true,
   allowSkip = false,
+  finishLabel = 'Finish',
+  finishVariant = 'normal',
   className = '',
   ...rest
 }) => {
@@ -129,6 +131,10 @@ const MochiWizard = ({
   return (
     <div {...rest} className={`mochi-wizard ${className}`.trim()}>
       <div className="mochi-wizard-header">
+        <div className="mochi-wizard-position" aria-current="step">
+          <span>{currentStepData.label}</span>
+          {showStepNumbers && <span>Step {currentStep + 1} of {steps.length}</span>}
+        </div>
         <div className="mochi-wizard-steps">
           {steps.map((step, index) => (
             <div
@@ -136,6 +142,15 @@ const MochiWizard = ({
               className={`mochi-wizard-step ${index === currentStep ? 'active' : ''} ${
                 completedSteps.includes(index) ? 'completed' : ''
               } ${isStepClickable(index) ? 'clickable' : ''}`}
+              aria-current={index === currentStep ? 'step' : undefined}
+              role={isStepClickable(index) ? 'button' : undefined}
+              tabIndex={isStepClickable(index) ? 0 : undefined}
+              onKeyDown={(event) => {
+                if (isStepClickable(index) && (event.key === 'Enter' || event.key === ' ')) {
+                  event.preventDefault();
+                  handleStepClick(index);
+                }
+              }}
               onClick={() => handleStepClick(index)}
             >
               <div className="mochi-wizard-step-indicator">
@@ -156,17 +171,16 @@ const MochiWizard = ({
         </div>
       </div>
 
-      <div className="mochi-wizard-content">
-        {/* Keyed by step so a change remounts it and the entrance runs. */}
+      {/* Reset scroll with the page so a long list cannot conceal the next warning. */}
+      <div key={currentStep} className="mochi-wizard-content">
         <div
-          key={currentStep}
           className={enterFrom ? `mochi-wizard-step-content mochi-wizard-enter-${enterFrom}` : 'mochi-wizard-step-content'}
         >
           {currentStepData.title && (
-            <h2 className="mochi-wizard-title">{currentStepData.title}</h2>
+            <WizardText>{currentStepData.title}</WizardText>
           )}
           {currentStepData.description && (
-            <p className="mochi-wizard-description">{currentStepData.description}</p>
+            <WizardText part="description">{currentStepData.description}</WizardText>
           )}
           <div className="mochi-wizard-body">{currentStepData.content}</div>
         </div>
@@ -191,8 +205,8 @@ const MochiWizard = ({
               Skip
             </MochiButton>
           )}
-          <MochiButton onClick={handleNext}>
-            {isLastStep ? 'Finish' : 'Next'}
+          <MochiButton type={isLastStep ? finishVariant : 'normal'} onClick={handleNext}>
+            {isLastStep ? finishLabel : 'Next'}
           </MochiButton>
         </div>
       </div>
@@ -201,3 +215,9 @@ const MochiWizard = ({
 };
 
 export default MochiWizard;
+
+/** Reuse a step's typographic hierarchy on welcome and completion pages. */
+export function WizardText({ part = 'title', className, ...props }) {
+  const Tag = part === 'description' ? 'p' : 'h2';
+  return <Tag {...props} className={['mochi-wizard-' + part, className].filter(Boolean).join(' ')} />;
+}

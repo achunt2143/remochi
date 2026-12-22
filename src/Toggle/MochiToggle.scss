@@ -59,6 +59,19 @@
     box-shadow var(--mochi-duration-focus, 120ms) var(--mochi-ease-arrive, ease);
 }
 
+// A 100% transform spans exactly the distance between the resting
+// knob centers. The lane resolves with layout, including the first paint
+// of a previously hidden switch. No post-mount measurement or transition.
+.mochi-toggle-travel {
+  position: absolute;
+  inset: 0 24px 0 0;
+  pointer-events: none;
+}
+.mochi-toggle-on .mochi-toggle-travel { transform: translateX(100%); }
+.mochi-toggle-animate .mochi-toggle-travel {
+  transition: transform var(--mochi-duration-control, 200ms) var(--mochi-ease-forward, ease);
+}
+
 /* White sliding knob */
 /* Original: 20x20px, margin 2px, border-radius 10px, float: left */
 /* We use position: absolute + translateX instead of float so transform works cleanly */
@@ -76,7 +89,6 @@
   background-color: var(--mochi-toggle-knob, white);
   overflow: hidden;
   transition:
-    transform var(--mochi-duration-control, 200ms) var(--mochi-ease-forward, ease),
     width var(--mochi-duration-control, 200ms) var(--mochi-ease-forward, ease),
     margin-left var(--mochi-duration-control, 200ms) var(--mochi-ease-forward, ease),
     background-color var(--mochi-duration-control, 200ms) var(--mochi-ease-forward, ease);

@@ -30,6 +30,7 @@ function initialsOf(name) {
  *   src       {string}      Image URL
  *   alt       {string}      Image alt text and accessible name (default: name)
  *   name      {string}      Initials fallback and accessible name
+ *   initials  {string}      Explicit monogram in place of initials derived from name
  *   icon      {ReactNode}   Shown when there is no image and no name
  *   size      {'sm'|'md'|'lg'|'xl'|number}  24 / 40 / 56 / 96 px, or px.
  *                           Default: 'md'
@@ -41,6 +42,7 @@ const Avatar = React.forwardRef(function Avatar({
   src,
   alt,
   name,
+  initials: monogram,
   icon,
   size = 'md',
   className = '',
@@ -56,7 +58,7 @@ const Avatar = React.forwardRef(function Avatar({
   }, [src]);
 
   const showImage = !!src && !failed;
-  const initials = initialsOf(name);
+  const initials = monogram ?? initialsOf(name);
   const label = alt || name;
 
   const rootStyle = {

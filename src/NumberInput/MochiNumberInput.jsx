@@ -25,6 +25,7 @@ const MochiNumberInput = ({
   max,
   step       = 1,
   label,
+  'aria-label': ariaLabel,
   unit,
   disabled   = false,
   showControls = true,
@@ -98,7 +99,7 @@ const MochiNumberInput = ({
 
         <span className="mochi-number-field">
           <MochiInput
-            // type="number"
+            aria-label={ariaLabel ?? (typeof label === 'string' ? label : undefined)}
             className={motion ? `mochi-number-moving-${motion.id % 2}` : undefined}
             value={local}
             onChange={handleChange}

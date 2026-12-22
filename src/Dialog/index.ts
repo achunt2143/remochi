@@ -1,1 +1,1 @@
-export { default as Dialog } from './MochiDialog';
+export { default as Dialog, DialogSurface } from './MochiDialog';

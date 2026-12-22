@@ -39,6 +39,7 @@ export function resolveReveal(value: any, snapPoints: any, maxParents: any): any
 export function clampIndex(index: any, count: any, wrap?: boolean): number;
 /** Resolve/normalize the layout-affecting props into a stable config object. */
 export function resolveLayoutConfig({ snapPoints, maxVisiblePanels, peek, overlap, }?: {
+    snapPoints: any;
     maxVisiblePanels?: number | undefined;
     peek?: number | undefined;
     overlap?: number | undefined;
@@ -80,7 +81,7 @@ export function getActiveInset({ reveal, activeIndex, config, pastPx }: {
  * Returns:
  *   role        'active' | 'parent' | 'past' | 'ahead' | 'hidden'
  *               ('past': the nearest parent, collapsed to its `pastPx` sliver)
- *   left        number (px) or CSS string — left offset from the viewport
+ *   left        slot offset in px, before the ahead panel's 100% translation
  *   width       number (px) or CSS string (e.g. 'calc(100% - Npx)')
  *   opacity     0..1
  *   zIndex      stacking order (nearer-to-active columns render on top)
@@ -103,7 +104,7 @@ export function getPanelDescriptor({ index, activeIndex, panelCount, reveal, con
     pastPx?: number | undefined;
 }): {
     role: string;
-    left: string | number;
+    left: number;
     width: string;
     opacity: number;
     zIndex: any;
@@ -166,6 +167,14 @@ export function getClosePreviewDescriptor({ index, fromIndex, toIndex, progress,
     zIndex: any;
     interactive: any;
     visible: any;
+} | {
+    role: string;
+    zIndex: any;
+    interactive: boolean;
+    left: number;
+    width: any;
+    opacity: number;
+    visible: boolean;
 };
 export const DEFAULT_SNAP_POINTS: number[];
 export const DEFAULT_MAX_VISIBLE_PANELS: 3;

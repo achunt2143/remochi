@@ -1,0 +1,27 @@
+.mochi-index-bar {
+  width: 26px;
+  flex: none;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  padding: 4px 0;
+  border-inline-start: 1px solid var(--mochi-border);
+  background: var(--mochi-surface);
+  user-select: none;
+  > button {
+    background: none;
+    border: none;
+    flex: 2 0 14px;
+    max-height: 26px;
+    width: 100%;
+    padding: 0;
+    font: .64rem/1.1 'Mochi Bold', sans-serif;
+    color: var(--mochi-primary);
+    cursor: pointer;
+    &:disabled { flex: 1 0 11px; color: var(--mochi-text-faint); cursor: default; }
+    &:hover:enabled { background: var(--mochi-hover); }
+    &:focus-visible { outline: 2px solid var(--mochi-focus-ring); outline-offset: -2px; }
+  }
+}

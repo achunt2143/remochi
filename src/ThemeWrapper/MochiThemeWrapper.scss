@@ -241,7 +241,7 @@ $mochi-faces: (
   --color-surface-elevated: #333333;
 
   --color-text:           #ffffff;
-  --color-text-secondary: #a0a0a0;
+  --color-text-secondary: #c0c0c0;
   --color-text-muted:     #666666;
 
   --color-border:       #646464;
@@ -270,7 +270,7 @@ $mochi-faces: (
   --mochi-text-faint:   var(--color-text-muted);
   --mochi-primary:      var(--color-primary);
   --mochi-primary-hover: var(--color-primary-hover);
-  --mochi-primary-text: #ffffff;
+  --mochi-primary-text: #101820;
   --mochi-primary-soft: rgba(91, 157, 217, 0.18);
   --mochi-error:        var(--color-error);
   --mochi-hover:  rgba(255, 255, 255, 0.06);
@@ -300,10 +300,9 @@ $mochi-faces: (
   --mochi-panel-shadow-bg:   #1a1a1a;
   --mochi-panel-shadow-tint: #606060;
   --mochi-surface-material:  var(--mochi-panel-bg);
-  // Muted ink and caps-button ink inside .mochi-panel: --mochi-text-muted
-  // (#a0a0a0) is only 3.96:1 on the dark panel, so panels read these.
-  --mochi-panel-text-muted:  #c0c0c0;
-  --mochi-panel-button-text: #b4b4b4;
+  // Leave room for the extra tint on a selected or hovered row.
+  --mochi-panel-text-muted:  #d0d0d0;
+  --mochi-panel-button-text: #c8c8c8;
   // Error and success ink on a panel (the SlidingMenu's danger and success
   // rows): --mochi-error and --mochi-success are 3:1 or less on the dark panel.
   --mochi-panel-error:       #ff8a80;
@@ -316,7 +315,7 @@ $mochi-faces: (
   // --mochi-text-muted's own light-mode value (#555555) is tuned for a
   // different purpose and would have quietly shifted the button's light
   // appearance as a side effect of fixing dark mode.
-  --mochi-button-text: #a0a0a0;
+  --mochi-button-text: #c8c8c8;
 
   // Toggle's sliding knob — also reused as the "active" accent for
   // anything else shown against the amber --mochi-selected fill (Radio/
@@ -380,7 +379,7 @@ $mochi-faces: (
   --color-border:       rgba(0, 0, 0, 0.12);
   --color-border-light: rgba(0, 0, 0, 0.06);
 
-  --color-success:    #388e3c;
+  --color-success:    #2e7d32;
   --color-success-bg: rgba(56, 142, 60, 0.1);
   --color-warning:    #e65100;
   --color-warning-bg: rgba(230, 81, 0, 0.1);
@@ -556,12 +555,16 @@ $mochi-faces: (
 
   // Motion. Components read these for Full; the Reduced and Off blocks at
   // the end of this file replace them with a short fade and with nothing.
-  // Forward travel (the stack, SlidingMenu) and arrival (Dialog, Popup) each
-  // have one curve and one duration, and an exit never outlasts its entrance.
+  // Short controls respond immediately. Give a whole sheet time to travel
+  // before it settles, and use a shorter return along the same path.
   --mochi-ease-forward:     cubic-bezier(0.16, 1, 0.3, 1);
-  --mochi-duration-stack:   260ms;
-  --mochi-ease-arrive:      cubic-bezier(0.22, 1, 0.36, 1);
+  --mochi-ease-stack:       cubic-bezier(0.24, 0.08, 0.22, 1);
+  --mochi-duration-stack:   360ms;
+  --mochi-duration-return:  300ms;
+  --mochi-duration-stage:   260ms;
+  --mochi-ease-arrive:      cubic-bezier(0.22, 0.12, 0.26, 1);
   --mochi-duration-arrive:  220ms;
+  --mochi-duration-collapse: 180ms;
   // A small control changing state (a checkbox ticking, a toggle flipping, a
   // chevron turning): quicker than an arrival, never blocking input.
   --mochi-duration-control: 200ms;
@@ -763,6 +766,7 @@ $mochi-fade-selectors: (
   '.mochi-collapsable-header',
   '.mochi-toggle-button',
   '.mochi-toggle-animate',
+  '.mochi-toggle-animate .mochi-toggle-travel',
   '.mochi-toggle-animate .mochi-toggle-button-knob',
   '.mochi-toggle-content',
   '.mochi-checkbox-animate',
@@ -1116,4 +1120,10 @@ $mochi-motion-selectors: list.join((
       background: var(--color-text-muted);
     }
   }
+}
+
+
+// With motion off, keep contact visible without moving the caps or label.
+@include mochi-motion('off', ('.mochi-button:active:not(:disabled)', '.mochi-button .mochi-bracket-left', '.mochi-button .mochi-bracket-right')) {
+  transform: none !important;
 }

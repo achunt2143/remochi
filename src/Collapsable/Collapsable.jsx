@@ -61,6 +61,8 @@ export const CollapsableFooter = ({ className = '', ...rest }) => (
 const Collapsable = ({
   title,
   children,
+  // A separate control can own the disclosure, e.g. an inline editor.
+  headerless = false,
   // controlled
   isOpen,
   onToggle,
@@ -81,9 +83,23 @@ const Collapsable = ({
     onToggle && onToggle(next);
   };
 
+  const body = (
+    <div
+      className="mochi-collapsable-body"
+      style={{ gridTemplateRows: expanded ? '1fr' : '0fr' }}
+      aria-hidden={!expanded}
+      ref={(el) => { if (el) el.inert = !expanded; }}
+    >
+      <div className="mochi-collapsable-content">{children}</div>
+    </div>
+  );
+  if (headerless) {
+    return <div {...rest} className={['mochi-disclosure', className].filter(Boolean).join(' ')}>{body}</div>;
+  }
+
   return (
     <div {...rest} className={['mochi-collapsable', className].filter(Boolean).join(' ')}>
-      <CollapsableHeader onClick={handleToggle}>
+      <CollapsableHeader aria-expanded={expanded} onClick={handleToggle}>
         <span
           className="mochi-collapsable-toggle"
           aria-hidden="true"
@@ -94,21 +110,7 @@ const Collapsable = ({
         {title}
       </CollapsableHeader>
 
-      {/*
-        CSS grid trick: grid-template-rows transitions between 0fr and 1fr
-        giving a smooth height animation without needing a fixed max-height.
-        The inner wrapper has overflow:hidden so content is clipped during animation.
-      */}
-      <div
-        className="mochi-collapsable-body"
-        style={{ gridTemplateRows: expanded ? '1fr' : '0fr' }}
-        aria-hidden={!expanded}
-      >
-        <div className="mochi-collapsable-content">
-          {children}
-        </div>
-      </div>
-
+      {body}
       <CollapsableFooter />
     </div>
   );

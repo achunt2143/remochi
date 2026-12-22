@@ -19,7 +19,7 @@ export default ViewSelectButton;
  */
 declare function ViewSelectButton({ items, onSelect, decoratorLeft, decoratorRight, barClasses, decoratorClasses, variant, className, ...rest }: {
     [x: string]: any;
-    items?: never[] | undefined;
+    items?: any[] | undefined;
     onSelect?: (() => void) | undefined;
     decoratorLeft?: string | undefined;
     decoratorRight?: string | undefined;

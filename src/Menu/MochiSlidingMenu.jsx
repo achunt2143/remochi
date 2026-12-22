@@ -249,7 +249,7 @@ const ContentShifter = ({
       style={{
         ...style,
         transition: `transform ${
-          duration !== undefined ? `${duration}ms` : 'var(--mochi-duration-stack, 260ms)'
+          duration !== undefined ? `${duration}ms` : 'var(--mochi-duration-stack, 360ms)'
         } var(--mochi-ease-forward, cubic-bezier(0.16, 1, 0.3, 1))`,
         transform,
       }}
