@@ -9,6 +9,8 @@ interface AvatarProps
   src?: string;
   /** Image alt text and accessible name. Default: `name`. */
   alt?: string;
+  /** Optional preformatted monogram, including both letters of a single name. */
+  initials?: string;
   /** Initials fallback (first letters of up to two words) and accessible name. */
   name?: string;
   /** Shown when there is no image and no `name`. */
@@ -61,6 +63,28 @@ interface ButtonProps
 declare const Button: React.ForwardRefExoticComponent<
   ButtonProps & React.RefAttributes<HTMLButtonElement>
 >;
+
+type LocalButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'type'>;
+interface FilterButtonProps extends LocalButtonProps {
+  active?: boolean;
+  count?: number | string;
+  appearance?: 'soft' | 'line';
+}
+declare const FilterButton: React.ForwardRefExoticComponent<FilterButtonProps & React.RefAttributes<HTMLButtonElement>>;
+interface ToolButtonProps extends LocalButtonProps {
+  size?: number | string;
+}
+declare const ToolButton: React.ForwardRefExoticComponent<ToolButtonProps & React.RefAttributes<HTMLButtonElement>>;
+interface BreadcrumbProps extends LocalButtonProps {
+  first?: boolean;
+  current?: boolean;
+}
+declare const Breadcrumb: React.FC<BreadcrumbProps>;
+interface IndexBarProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onSelect'> {
+  items?: { value: string; label?: string; disabled?: boolean }[];
+  onSelect?: (value: string) => void;
+}
+declare const IndexBar: React.FC<IndexBarProps>;
 
 interface RadioProps
   extends Omit<React.LabelHTMLAttributes<HTMLLabelElement>, 'onChange'> {
@@ -120,6 +144,8 @@ declare const Checkbox: React.FC<CheckboxProps>;
 // ---------------------------------------------------------------------------
 interface CollapsableProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onToggle' | 'title'> {
+  /** Leave the header out when another control owns the disclosure. */
+  headerless?: boolean;
   title?: string;
   children?: React.ReactNode;
   isOpen?: boolean;
@@ -184,6 +210,13 @@ declare const Dialog: React.FC<DialogProps>;
 // ---------------------------------------------------------------------------
 // Divider
 // ---------------------------------------------------------------------------
+interface WordDividerProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
+  content?: string;
+  children?: string;
+}
+/** A short phrase between two dotted rules. */
+declare const WordDivider: React.FC<WordDividerProps>;
+
 interface DividerProps extends React.HTMLAttributes<HTMLDivElement> {
   /** @default 'horizontal' */
   orientation?: 'horizontal' | 'vertical';
@@ -331,11 +364,12 @@ interface ItemProps
   icon?: React.ReactNode | string;
   rightContent?: React.ReactNode;
   onClick?: React.MouseEventHandler<HTMLDivElement>;
+  iconLabel?: string;
   onIconClick?: React.MouseEventHandler<HTMLDivElement>;
   selected?: boolean;
   disabled?: boolean;
   hoverable?: boolean;
-  variant?: 'default' | 'compact' | 'detailed';
+  variant?: 'default' | 'compact' | 'detailed' | 'plain';
   className?: string;
 }
 declare const Item: React.FC<ItemProps>;
@@ -741,6 +775,8 @@ interface SliderProps
   min?: number;
   max?: number;
   step?: number;
+  /** Use a readout beside the slider and omit the floating value. */
+  compact?: boolean;
   onChange?: (value: number) => void;
 }
 declare const Slider: React.FC<SliderProps>;
@@ -992,6 +1028,8 @@ interface WizardProps extends React.HTMLAttributes<HTMLDivElement> {
   /** The completion list the default tracking would produce for this navigation. Fires whether or not `completedSteps` is set. */
   onCompletedStepsChange?: (completedSteps: number[], detail: WizardNavigationDetail) => void;
   showStepNumbers?: boolean;
+  finishLabel?: string;
+  finishVariant?: 'normal' | 'warning' | 'affirmative' | 'blue';
   allowSkip?: boolean;
   className?: string;
 }
@@ -1020,5 +1058,27 @@ declare function useWidthClass(
  */
 declare function waterdropRadius(size: number): string;
 
-export { Avatar, Badge, Button, Checkbox, Collapsable, CollapsableFooter, CollapsableHeader, CollapsableItem, DARK_THEME_COLORS, DateInput, Dialog, Divider, Dropdown, FloatingPanel, GridList, GridListImageItem, Header, Input, Item, LIGHT_THEME_COLORS, Label, List, ListHeader, ListItem, MochiAvatar, MochiBadge, MochiFloatingPanel, MochiSlidingMenu, MochiSlidingMenuContentShifter, MochiSlidingMenuItem, MochiSlidingMenuItemGroup, MochiStackedPanels, NubbinDivider, NumberInput, Pagination, PopupPanel, ProgressBar, Radio, Repanel, RepanelStack, RichText, SCREEN_NARROW, SCREEN_WIDE, Slider, SlidingMenu, SlidingMenuContentShifter, SlidingMenuItem, SlidingMenuItemGroup, Spinner, StackedMochiPanels, Subheader, Table, TextArea, ThemeContext, ThemeWrapper, Toggle, Video, ViewSelectButton, Wizard, useTheme, useWidthClass, waterdropRadius };
-export type { ActiveIndexChangeDetail, ActiveIndexChangeReason, AvatarProps, BadgeProps, ButtonProps, CheckboxChangeEvent, CheckboxProps, CollapsableProps, DateInputProps, DialogProps, DividerProps, DropdownOption, DropdownProps, FloatingPanelProps, GridListImageItemProps, GridListProps, HeaderProps, InputProps, ItemProps, LabelProps, ListHeaderProps, ListItemProps, ListProps, MochiSlidingMenuContentShifterProps, MochiSlidingMenuItemGroupProps, MochiSlidingMenuItemProps, MochiSlidingMenuProps, NarrowBehavior, NubbinDividerNubbin, NubbinDividerProps, NumberInputProps, PaginationProps, PopupAction, PopupPanelProps, ProgressBarProps, RadioProps, RepanelProps, ResolvedTheme, RevealChangeDetail, RevealChangeReason, RichTextProps, SliderProps, SpinnerProps, StackedPanelsMethods, StackedPanelsProps, SubheaderProps, TableColumn, TableProps, TextAreaProps, ThemeColors, ThemeContextValue, ThemeMode, ThemeWrapperProps, ToggleChangeEvent, ToggleProps, VideoProps, ViewSelectButtonItem, ViewSelectButtonProps, WizardNavigationDetail, WizardProps, WizardStep };
+interface TileButtonProps extends LocalButtonProps {
+  size?: number;
+  caption?: React.ReactNode;
+}
+declare const TileButton: React.ForwardRefExoticComponent<TileButtonProps & React.RefAttributes<HTMLButtonElement>>;
+interface WizardTextProps extends React.HTMLAttributes<HTMLElement> {
+  part?: 'title' | 'description';
+}
+declare const WizardText: React.FC<WizardTextProps>;
+interface DialogSurfaceProps extends Omit<React.HTMLAttributes<HTMLDivElement | HTMLFormElement>, 'title'> {
+  as?: 'div' | 'form';
+  title?: React.ReactNode;
+  titleProps?: React.HTMLAttributes<HTMLHeadingElement> & { [key: `data-${string}`]: unknown };
+  icon?: React.ReactNode;
+  contentProps?: React.HTMLAttributes<HTMLDivElement> & { [key: `data-${string}`]: unknown };
+  actions?: React.ReactNode;
+  closeButton?: React.ReactNode;
+  size?: 'small' | 'default' | 'large';
+  tone?: 'normal' | 'error' | 'warning';
+}
+declare const DialogSurface: React.ForwardRefExoticComponent<DialogSurfaceProps & React.RefAttributes<HTMLDivElement | HTMLFormElement>>;
+
+export { Avatar, Badge, Breadcrumb, Button, Checkbox, Collapsable, CollapsableFooter, CollapsableHeader, CollapsableItem, DARK_THEME_COLORS, DateInput, Dialog, DialogSurface, Divider, Dropdown, FilterButton, FloatingPanel, GridList, GridListImageItem, Header, IndexBar, Input, Item, LIGHT_THEME_COLORS, Label, List, ListHeader, ListItem, MochiAvatar, MochiBadge, MochiFloatingPanel, MochiSlidingMenu, MochiSlidingMenuContentShifter, MochiSlidingMenuItem, MochiSlidingMenuItemGroup, MochiStackedPanels, NubbinDivider, NumberInput, Pagination, PopupPanel, ProgressBar, Radio, Repanel, RepanelStack, RichText, SCREEN_NARROW, SCREEN_WIDE, Slider, SlidingMenu, SlidingMenuContentShifter, SlidingMenuItem, SlidingMenuItemGroup, Spinner, StackedMochiPanels, Subheader, Table, TextArea, ThemeContext, ThemeWrapper, TileButton, Toggle, ToolButton, Video, ViewSelectButton, Wizard, WizardText, WordDivider, useTheme, useWidthClass, waterdropRadius };
+export type { ActiveIndexChangeDetail, ActiveIndexChangeReason, AvatarProps, BadgeProps, BreadcrumbProps, ButtonProps, CheckboxChangeEvent, CheckboxProps, CollapsableProps, DateInputProps, DialogProps, DialogSurfaceProps, DividerProps, DropdownOption, DropdownProps, FilterButtonProps, FloatingPanelProps, GridListImageItemProps, GridListProps, HeaderProps, IndexBarProps, InputProps, ItemProps, LabelProps, ListHeaderProps, ListItemProps, ListProps, MochiSlidingMenuContentShifterProps, MochiSlidingMenuItemGroupProps, MochiSlidingMenuItemProps, MochiSlidingMenuProps, NarrowBehavior, NubbinDividerNubbin, NubbinDividerProps, NumberInputProps, PaginationProps, PopupAction, PopupPanelProps, ProgressBarProps, RadioProps, RepanelProps, ResolvedTheme, RevealChangeDetail, RevealChangeReason, RichTextProps, SliderProps, SpinnerProps, StackedPanelsMethods, StackedPanelsProps, SubheaderProps, TableColumn, TableProps, TextAreaProps, ThemeColors, ThemeContextValue, ThemeMode, ThemeWrapperProps, TileButtonProps, ToggleChangeEvent, ToggleProps, ToolButtonProps, VideoProps, ViewSelectButtonItem, ViewSelectButtonProps, WizardNavigationDetail, WizardProps, WizardStep, WizardTextProps, WordDividerProps };

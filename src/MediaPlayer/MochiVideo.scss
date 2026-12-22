@@ -30,7 +30,8 @@
   right: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px 12px;
+  flex-wrap: wrap;
   padding: 8px 12px 10px;
   background: linear-gradient(transparent, rgba(0, 0, 0, 0.72));
 
@@ -39,28 +40,23 @@
   pointer-events: none;
   transition: opacity var(--mochi-duration-arrive, 220ms) var(--mochi-ease-arrive, ease);
 
-  &.visible {
+  &:focus-within, &.visible {
     opacity: 1;
     pointer-events: auto;
   }
 }
 
 // ── MochiButton overrides inside the controls bar ────────────────────────────
-.mochi-video-btn {
-  color: var(--mochi-overlay-ink, #ffffff) !important;
-  padding: 0 4px;
-
-  svg {
-    display: block;
-    width: 16px;
-    height: 16px;
-  }
+.mochi-video-controls .mochi-video-btn {
+  --mochi-button-text: var(--mochi-overlay-ink, #ffffff);
+  font-size: 15px;
+  white-space: nowrap;
 }
 
 // ── Seek timeline (progress bar, flex-grow, clickable/draggable) ──────────────
 .mochi-video-timeline {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 1 112px;
+  min-width: 80px;
   cursor: pointer;
   // Vertically centre the thin bar in the controls row
   display: flex;

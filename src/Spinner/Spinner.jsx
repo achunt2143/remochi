@@ -167,7 +167,8 @@ export const Spinner = ({
     let shown = -1;
     const start = performance.now();
     const tick = (now) => {
-      const index = Math.floor((now - start) / delay) % frames.length;
+      // A frame timestamp can precede an effect that ran in the same frame.
+      const index = Math.floor(Math.max(0, now - start) / delay) % frames.length;
       if (index !== shown) {
         shown = index;
         show(index);

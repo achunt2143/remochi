@@ -16,7 +16,7 @@
  *   variant    {string}         'default'|'success'|'warning'|'error'|'danger'|'info'
  *   count      {number}         If provided, renders a count pill after the label
  *   background {string}         Override background color (overrides variant)
- *   color      {string}         Text color (default: white; dark on the warning variant)
+ *   color      {string}         Text color (defaults to the variant’s contrast ink)
  */
 export function Badge({ children, content, variant, count, background, color, className, ...rest }: {
     [x: string]: any;

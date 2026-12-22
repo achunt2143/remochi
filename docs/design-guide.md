@@ -10,23 +10,31 @@ For props, examples and the token reference, see the [component guide](./remochi
 
 ## 1. What remochi feels like
 
-Remochi is soft, friendly and typographic. The screen is a quiet grey ground with panels sliding over it. A panel has a thin edge and one curved corner. There are no cards, no heavy shadows and no icons on circles. Type does the organising: a light capital nameplate says where you are, an italic line says what this is about, and actions sit in brackets: `( Save )`.
+Imagine a person opening a message in a long list. They see a familiar name,
+the first line of the message and a quiet indication of where they left off.
+When they open it, the message comes forward and the name stays in view.
+They can read without a dozen other controls asking for attention.
 
-Colour is rare and means something. Amber means on. Sky blue means you can touch this. Green means yes, red means this destroys something, and grey is everything else. Light is the first theme, and dark is an equal, not an afterthought.
+A light uppercase heading sets the scale. Medium text carries the conversation.
+A bolder oblique word between upright caps invites a response. Keep related
+lines close, leave more room between groups and let the type do most of the
+work. A little asymmetry in a corner and the movement of the caps give the
+page its character.
 
-If you remember one thing: **every motion, accent and shape points at something.** Nothing is there just to look busy.
-
----
+Choose a short verb. When two actions share a verb, name the object too,
+as in `( Copy text )` and `( Copy path )`. Keep the space inside the caps for
+words alone. Leave room for the full press movement. On a narrow panel,
+wrap the whole command together with its caps.
 
 ## 2. Principles
 
-Nine rules. Each says why, then how.
+Use these principles to decide where to put emphasis and how to respond to input.
 
 ### Short visits: make the few common things the fastest
 
 People use apps in short bursts. They want the thing they do most, in the fewest steps, with no waiting.
 
-How: put the most common path first at every screen size. Leave a feature out before you let it complicate that path. Let peeks (section 6) turn the likely next step into one tap. Keep animations short: nothing that blocks input runs longer than 260ms.
+How: put the most common path first at every screen size. Leave a feature out before you let it complicate that path. Let peeks (section 6) turn the likely next step into one tap. Keep input live throughout navigation. Dragging takes control immediately.
 
 ### Type is structure
 
@@ -40,17 +48,22 @@ Panels sit on one horizontal line, and that line is time. Left is where you came
 
 How: use `RepanelStack`. A new panel arrives from the right and the earlier ones stay open to its left as real columns. Closing sends the front panel back out to the right. Never enter forward content from the left, the top or the bottom.
 
-### Pointed, not loud
+### A matte surface and a clear response
 
-Remochi is recognisable by being precise, not by being bold. Every motion, accent and shape points at what you just did or what you can do next. The nubbin, the small bump on a popup or a panel's grabber, is the model: it points at its source.
+A navigation list should read as one column. Let the eye travel down the
+names without crossing a frame around every row. Use a quiet count when the
+number is useful for comparison. Give a badge to a state that deserves a
+second look.
 
-How: spend emphasis once per view. One display line at most. One accent target, the next action. One choreographed move per transition. When everything is emphasised, nothing is.
+Hover gently changes the ground under the pointer. Selection leaves a visible
+mark after the pointer moves away. A keyboard focus ring can move independently
+of that mark. Keep the target still and its full hit area available through all
+three states. For a column of destinations, put `mochi-navigation` on the
+container around the Items. Give the current Item its `selected` state.
 
-### Light, not chrome
-
-Add a small point of light before you add a border, an outline or a shadow. Colour arrives in small points: a pressed underline, a checked dot, a tinted selected row. Never a filled banner or a coloured card.
-
-How: panels draw a 1px edge on one side and no shadow. Rows are flat, with no separators. A selected row is tinted and its title goes bold. It is never outlined.
+Use a single edge where two panels meet. A shadow earns its place when it
+explains an overlap. A small amount of light on a pressed word or a checked
+control can carry more meaning than a bright surface.
 
 ### Shapes carry meaning
 
@@ -131,6 +144,8 @@ Everything in a panel hangs from one vertical line, 32px in from the panel's lef
 
 A Header stands on the bottom of its 64px bar, so its baseline is the line between the name and what it names. Do not add a rule under it.
 
+When a list changes period, use a `WordDivider` at the first row of the new period. A short oblique word like “Earlier” tells the reader what changed. The dots lead the eye back to the text. Keep commands and counts off this line.
+
 A `Label` has 32px above and 8px below built in. That gap is the section break. Use `Divider` and `NubbinDivider` only for seams that are physical, such as between a Dialog's title and body.
 
 ### Rank without colour
@@ -157,7 +172,7 @@ Rank comes from size, weight and case. Nameplates and content use the full text 
 | Colour | Token | Means | Used for |
 |---|---|---|---|
 | Sky blue (accent) | `--mochi-accent` | You can go here | Button press bar, Slider knob and fill, ProgressBar fill, focused field border, Toggle/Radio/Checkbox accents when a host sets it. Never text. |
-| Primary blue | `--mochi-primary` | A link or a choice | Links, Dropdown labels and chevrons, the `blue` Button. Safe for text. |
+| Primary blue | `--mochi-primary` | A link or a choice | Links, Dropdown labels and chevrons, the `blue` Button. Use normal text ink over a tinted selection. |
 | Amber | `--mochi-selected` (`#ffb80d`) | This is on | Checked Radio and Checkbox, the on Toggle, warning Badges and bars. The same in both themes. |
 | Green | `affirmative` Button, `--mochi-success` | Yes, do it | The positive choice in a decision. |
 | Red | `warning` Button, `--mochi-error` | This destroys something | Destructive choices only. |
@@ -342,8 +357,8 @@ A swipe, a drag or an edge path is never the only way to do something. In a `Rep
 
 Motion points. It shows where something came from or where it went, and it leaves the person ready for what comes next.
 
-- **Forward arrives from the right.** Entrances start fast and land soft on `--mochi-ease-forward` (`cubic-bezier(0.16, 1, 0.3, 1)`): most of the travel happens at once, then a long, gentle settle.
-- **Overlays arrive a little quicker.** A `Dialog` rises 8px and scales up from 0.97 on `--mochi-ease-arrive` (`cubic-bezier(0.22, 1, 0.36, 1)`) while its scrim fades in.
+- **Forward arrives from the right.** Use `--mochi-ease-stack` (`cubic-bezier(0.24, 0.08, 0.22, 1)`). Sheets move gently at first, pick up speed, then settle without overshooting. Reserve the quicker `--mochi-ease-forward` for small controls.
+- **Overlays arrive a little quicker.** A `Dialog` rises 8px and scales up from 0.97 on `--mochi-ease-arrive` (`cubic-bezier(0.22, 0.12, 0.26, 1)`) while its scrim fades in.
 - **Things travel, they do not cut.** A peek's cropped Header grows into the full Header. A `ViewSelectButton` bar slides from the old view to the new one. A Button's press bar grows out from under the label.
 - **The direction is the meaning.** Choose a segment to the right of the current one and the new content should arrive from the right. `ViewSelectButton`'s `onSelect` reports `detail.direction` (`'forward'`, `'back'` or `null`) so your content can enter from that side.
 - **One move, many parts.** A transition is one gesture: the panel leads, its type lands in ladder order (nameplate, then the italic line, then content), and anything that must make way gets out quickly. Many small moves on separate timers read as noise.
@@ -359,11 +374,21 @@ Motion points. It shows where something came from or where it went, and it leave
 | `--mochi-duration-focus` | 120ms | A focus ring easing in |
 | `--mochi-duration-control` | 200ms | A small control changing state |
 | `--mochi-duration-arrive` | 220ms | A Dialog or popup arriving |
-| `--mochi-duration-stack` | 260ms | A panel arriving or leaving the stack |
+| `--mochi-duration-stage` | 260ms | A section or wizard step changing in place |
+| `--mochi-duration-stack` | 360ms | A panel arriving from the right or a menu sliding in |
+| `--mochi-duration-return` | 300ms | A panel going back to the right |
 | `--mochi-duration-press` | 300ms | A held Button's accent bar |
 | `--mochi-duration-reduced` | 150ms | The most any fade lasts under Reduced |
 
-Nothing that blocks input runs longer than the arrival. Precise is impressive; slow is not.
+### Opening details
+
+In Files, selecting a document highlights the row immediately. The inspector starts just outside the right edge at its final width. The folder makes room along the same curve. The preview can finish loading during the slide without restarting it. For an inspector that already exists, changing selection updates its contents in place.
+
+On the way back, the inspector stays above the folder and becomes inert as soon as the selection clears. Keep its contents mounted through the return. If the user reopens it, reverse from the current position. Wait for the actual animations to finish before removing a dynamic panel, so a shorter motion setting never leaves an invisible delay.
+
+### Changing a section
+
+Keep the surrounding frame steady when only its contents change. Settings and Browser lift the new contents 4px into place. Wizard steps travel 12px along the direction of navigation. Start the heading, fields and actions together. A resize, a data refresh or a keystroke should never replay the entrance.
 
 ### Full, Reduced, Off
 
@@ -451,7 +476,7 @@ function Day() {
 
 Most of this is built in. These are the parts that are yours.
 
-- **Contrast.** Text is at least 4.5:1 on its ground, 7:1 over anything translucent, and focus rings and borders at least 3:1. Use tokens and the colour jobs in section 4 and you keep this for free. Never put essential text in `--color-text-muted`.
+- **Contrast.** Text is at least 4.5:1 on its ground, 7:1 over anything translucent, and focus rings and borders at least 3:1. Check the actual background beneath the text, including hover, selection and any translucent layers. Never put essential text in `--color-text-muted`.
 - **Greyscale test.** Look at every view with colour removed. If a state or a rank disappears, add a word, a tick, a position or a weight.
 - **Tap targets.** Checkbox, Radio, Toggle, the Slider knob and track, and the panel grabber have invisible 54px hit areas. Peek slivers are at least 44px tall. Keep your own controls at least as large.
 - **One focus ring.** Every focused control shows `--mochi-focus-ring`. It is the accent in dark and the primary blue in light, because the light accent is too pale to meet 3:1. Fields turn the accent with a soft halo. Do not remove focus styles.

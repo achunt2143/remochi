@@ -117,14 +117,14 @@
   /* warning — maps to --color-error (red) */
   &.mochi-button-warning {
     .mochi-button-bar {
-      background-color: var(--color-error, #c62828);
+      background-color: var(--mochi-panel-error, #c62828);
     }
     .mochi-button-decorator {
-      color: var(--color-error, #c62828);
+      color: var(--mochi-panel-error, #c62828);
     }
     .mochi-view-select-button-item {
       .mochi-button-base {
-        color: var(--color-error, #c62828);
+        color: var(--mochi-panel-error, #c62828);
       }
       &:hover:not([aria-disabled="true"]) {
         background-color: var(--color-error-bg, rgba(255, 74, 74, 0.1));
@@ -135,14 +135,14 @@
   /* affirmative — maps to --color-success (green) */
   &.mochi-button-affirmative {
     .mochi-button-bar {
-      background-color: var(--color-success, #388e3c);
+      background-color: var(--mochi-panel-success, #2e7d32);
     }
     .mochi-button-decorator {
-      color: var(--color-success, #388e3c);
+      color: var(--mochi-panel-success, #2e7d32);
     }
     .mochi-view-select-button-item {
       .mochi-button-base {
-        color: var(--color-success, #388e3c);
+        color: var(--mochi-panel-success, #2e7d32);
       }
       &:hover:not([aria-disabled="true"]) {
         background-color: var(--color-success-bg, rgba(0, 221, 17, 0.1));

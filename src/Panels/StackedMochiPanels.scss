@@ -29,8 +29,8 @@
 // Forward travel: the shared motion tokens (MochiThemeWrapper.scss), with the
 // same values as fallbacks outside a ThemeWrapper. Reduced and Off are
 // handled there too.
-$repanel-duration: var(--mochi-duration-stack, 260ms);
-$repanel-easing: var(--mochi-ease-forward, cubic-bezier(0.16, 1, 0.3, 1));
+$repanel-duration: var(--repanel-duration);
+$repanel-easing: var(--mochi-ease-stack, cubic-bezier(0.24, 0.08, 0.22, 1));
 
 // ========================================
 // Root / viewport
@@ -41,10 +41,19 @@ $repanel-easing: var(--mochi-ease-forward, cubic-bezier(0.16, 1, 0.3, 1));
   width: 100%;
   height: 100%;
   min-height: 320px;
-  overflow: hidden;
+  // Focusing an arriving input must not scroll the entire stack sideways.
+  // Only the content of each panel owns a scroll position.
+  overflow: clip;
   background: var(--mochi-bg, transparent);
   -webkit-user-select: none;
   user-select: none;
+
+  // All the columns must move together, including the space made by the
+  // parent. Give each stack its own duration, even when stacks are nested.
+  --repanel-duration: var(--mochi-duration-stack, 360ms);
+  &[data-direction='back'] {
+    --repanel-duration: var(--mochi-duration-return, 300ms);
+  }
 
   &__viewport {
     position: absolute;
@@ -57,7 +66,9 @@ $repanel-easing: var(--mochi-ease-forward, cubic-bezier(0.16, 1, 0.3, 1));
   // the fewest columns), without being clipped by root. Only needed when
   // the wholly first child (which never has a nubbin) isn't itself the
   // leftmost visible panel — see RepanelStack's isFirstChildVisible.
-  &[data-first-child-visible='false'] &__viewport {
+  // Single-column layouts include the gutter in the panel's own position,
+  // so going back to the base does not shift the viewport under the finger.
+  &[data-first-child-visible='false']:not([data-single='true']) &__viewport {
     inset: 0 0 0 20px;
   }
 
@@ -90,7 +101,23 @@ $repanel-easing: var(--mochi-ease-forward, cubic-bezier(0.16, 1, 0.3, 1));
     transition:
       left $repanel-duration $repanel-easing,
       width $repanel-duration $repanel-easing,
+      transform $repanel-duration $repanel-easing,
       opacity $repanel-duration $repanel-easing;
+  }
+
+  // A forward slide should cover the previous page from its leading
+  // edge. Avoid blending two pages of text for the whole slide.
+  &[data-direction='forward'][data-animate='true'] &__panel[data-active='true']:not([data-no-transition='true']) {
+    transition-property: left, width, transform;
+  }
+
+  // A dynamically mounted inspector enters from the same slot as an
+  // already mounted one. The sheet starts one width out. Starting style
+  // only runs when a new box appears, so reversing a slide is continuous.
+  @starting-style {
+    &[data-animate='true'][data-direction='forward'] &__panel[data-active='true']:not([data-no-transition='true']) {
+      transform: translateX(100%);
+    }
   }
 
   // A panel that closes (role ahead) slides out to the right fully opaque, the
@@ -100,6 +127,7 @@ $repanel-easing: var(--mochi-ease-forward, cubic-bezier(0.16, 1, 0.3, 1));
     transition:
       left $repanel-duration $repanel-easing,
       width $repanel-duration $repanel-easing,
+      transform $repanel-duration $repanel-easing,
       opacity calc(#{$repanel-duration} * 0.2) linear calc(#{$repanel-duration} * 0.8);
   }
 
@@ -150,13 +178,13 @@ $repanel-easing: var(--mochi-ease-forward, cubic-bezier(0.16, 1, 0.3, 1));
     }
   }
 
-  // Every column but the active one runs --repanel-overlap (Mochi's 45px)
+  // Only a parent runs --repanel-overlap (Mochi's 45px)
   // beneath the next column (see stackedPanelsLayout.js), so — as in
   // Mochi's Panels.less, whose panes are 320px plus 45px of right padding
   // — its Repanel is padded by that much: the background still fills the
   // tucked strip, which shows through the next column's rounded corner,
   // but content stays clear of it.
-  &__panel:not([data-active='true']) > &__surface > .mochi-panel {
+  &:not([data-single='true']) &__panel:is([data-role='parent'], [data-role='past']) > &__surface > .mochi-panel {
     padding-right: var(--repanel-overlap, 0px);
   }
 
@@ -240,7 +268,8 @@ $repanel-easing: var(--mochi-ease-forward, cubic-bezier(0.16, 1, 0.3, 1));
     clip-path: inset(-30px 0 -30px -60px);
   }
 
-  &:not([data-narrow='true']) &__panel > &__surface {
+  &:not([data-narrow='true']) &__panel[data-role='parent'] > &__surface,
+  &:not([data-narrow='true']) &__panel[data-role='past'] > &__surface {
     min-width: var(--repanel-column, 365px);
   }
 

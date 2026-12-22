@@ -148,8 +148,8 @@ const ViewSelectButton = ({
                 left,
                 // The bar slides from the old segment to the new one.
                 transition:
-                  'left var(--mochi-duration-stack, 260ms) var(--mochi-ease-forward, cubic-bezier(0.16, 1, 0.3, 1)), ' +
-                  'width var(--mochi-duration-stack, 260ms) var(--mochi-ease-forward, cubic-bezier(0.16, 1, 0.3, 1))',
+                  'left var(--mochi-duration-stage, 260ms) var(--mochi-ease-forward, cubic-bezier(0.16, 1, 0.3, 1)), ' +
+                  'width var(--mochi-duration-stage, 260ms) var(--mochi-ease-forward, cubic-bezier(0.16, 1, 0.3, 1))',
               }
         );
       }
@@ -172,7 +172,7 @@ const ViewSelectButton = ({
         .filter(Boolean)
         .join(' ')}
     >
-      <span className={`mochi-button-decorator mochi-button-decorator-left ${decoratorClasses}`}>
+      <span aria-hidden="true" className={`mochi-button-decorator mochi-button-decorator-left ${decoratorClasses}`}>
         {decoratorLeft}
       </span>
 
@@ -194,7 +194,7 @@ const ViewSelectButton = ({
         />
       </div>
 
-      <span className={`mochi-button-decorator mochi-button-decorator-right ${decoratorClasses}`}>
+      <span aria-hidden="true" className={`mochi-button-decorator mochi-button-decorator-right ${decoratorClasses}`}>
         {decoratorRight}
       </span>
     </div>

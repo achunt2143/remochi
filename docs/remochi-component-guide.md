@@ -1,6 +1,6 @@
 # Remochi Component Guide
 
-The API and behaviour reference for Remochi 0.6.0: every exported component, hook and helper, with props, defaults, examples and the behaviour you need to build with them. For the principles behind the look (when to use which surface, corners, type, colour) read [design-guide.md](./design-guide.md); this guide says what each piece does and how to call it. Release history is in [RELEASE_NOTES.md](../RELEASE_NOTES.md).
+The API and behaviour reference for Remochi 0.7.0: every exported component, hook and helper, with props, defaults, examples and the behaviour you need to build with them. For the principles behind the look (when to use which surface, corners, type, colour) read [design-guide.md](./design-guide.md); this guide says what each piece does and how to call it. Release history is in [RELEASE_NOTES.md](../RELEASE_NOTES.md).
 
 Contents: [Setup](#setup) · [Theming](#theming) · [Motion, contrast and transparency](#motion-contrast-and-transparency) · [Corners and screens](#corners-and-screens) · [Token reference](#token-reference) · [Buttons and selection](#buttons-and-selection) · [Inputs and forms](#inputs-and-forms) · [Status, text and layout](#status-text-and-layout) · [Lists and tables](#lists-and-tables) · [Panels](#panels) · [Overlays](#overlays) · [Menus](#menus) · [Progress and feedback](#progress-and-feedback) · [Flows and media](#flows-and-media)
 
@@ -34,7 +34,7 @@ export default function App() {
 
 `remochi/css` is the stylesheet for ES module builds; `remochi/styles` is the plain CSS file. React 18 or 19 is required.
 
-Everything is exported from `remochi`: Avatar, Badge, Button, Radio, ViewSelectButton, Checkbox, Collapsable (with CollapsableHeader, CollapsableItem, CollapsableFooter), DateInput, Dialog, Divider, NubbinDivider, Dropdown, Header, Subheader, Label, Input, TextArea, RichText, Item, List, ListItem, ListHeader, GridList, GridListImageItem, Video, SlidingMenu (with `.ContentShifter`), SlidingMenuItem, SlidingMenuItemGroup, NumberInput, Pagination, Repanel, RepanelStack, FloatingPanel, PopupPanel, ProgressBar, Slider, Spinner, Table, ThemeWrapper, Toggle, Wizard, plus `useTheme`, `ThemeContext`, `DARK_THEME_COLORS`, `LIGHT_THEME_COLORS`, `useWidthClass`, `SCREEN_NARROW`, `SCREEN_WIDE` and `waterdropRadius`. The `Mochi*` names (`MochiAvatar`, `MochiBadge`, `MochiSlidingMenu`, `MochiSlidingMenuItem`, `MochiSlidingMenuItemGroup`, `MochiSlidingMenuContentShifter`, `MochiFloatingPanel`, `MochiStackedPanels`, `StackedMochiPanels`, `SlidingMenuContentShifter`) are aliases of the same components.
+Everything is exported from `remochi`: Avatar, Badge, Button, Radio, ViewSelectButton, Checkbox, Collapsable (with CollapsableHeader, CollapsableItem, CollapsableFooter), DateInput, Dialog, Divider, WordDivider, NubbinDivider, Dropdown, Header, Subheader, Label, Input, TextArea, RichText, Item, List, ListItem, ListHeader, GridList, GridListImageItem, Video, SlidingMenu (with `.ContentShifter`), SlidingMenuItem, SlidingMenuItemGroup, NumberInput, Pagination, Repanel, RepanelStack, FloatingPanel, PopupPanel, ProgressBar, Slider, Spinner, Table, ThemeWrapper, Toggle, Wizard, plus `useTheme`, `ThemeContext`, `DARK_THEME_COLORS`, `LIGHT_THEME_COLORS`, `useWidthClass`, `SCREEN_NARROW`, `SCREEN_WIDE` and `waterdropRadius`. The `Mochi*` names (`MochiAvatar`, `MochiBadge`, `MochiSlidingMenu`, `MochiSlidingMenuItem`, `MochiSlidingMenuItemGroup`, `MochiSlidingMenuContentShifter`, `MochiFloatingPanel`, `MochiStackedPanels`, `StackedMochiPanels`, `SlidingMenuContentShifter`) are aliases of the same components.
 
 Most components pass unknown props (`className`, `style`, `aria-*`, handlers) to their root element, and call a handler you pass for keyboard or click events before their own, so `preventDefault()` on it opts out of the built-in behaviour.
 
@@ -107,11 +107,13 @@ Durations and curves are tokens:
 | 120ms | `--mochi-duration-focus` | Focus rings easing in |
 | 150ms | `--mochi-duration-reduced` | The longest a Reduced fade runs |
 | 200ms | `--mochi-duration-control` | A small control changing state: tick, toggle, chevron, tint, enabled/disabled |
-| 220ms | `--mochi-duration-arrive` (`--mochi-ease-arrive`) | Things arriving: Dialog, popups, Button bracket spread, step content |
-| 260ms | `--mochi-duration-stack` (`--mochi-ease-forward`) | Forward travel: RepanelStack, SlidingMenu, ViewSelectButton and Pagination bars |
+| 220ms | `--mochi-duration-arrive` (`--mochi-ease-arrive`) | Dialog, popups and Button bracket spread |
+| 260ms | `--mochi-duration-stage` | Step content, section changes and the ViewSelectButton bar |
+| 300ms | `--mochi-duration-return` (`--mochi-ease-stack`) | Closing a Repanel |
+| 360ms | `--mochi-duration-stack` (`--mochi-ease-stack`) | Opening a Repanel, sliding a menu |
 | 300ms | `--mochi-duration-press` | A held `Button`'s accent bar growing in |
 
-What animates in Full (nothing runs longer than 260ms):
+### Motion in Full mode
 
 - `Checkbox`: the fill grows from the centre and the tick draws left to right; a held press leans to 0.92. `Radio`: the fill grows in and shrinks away when another is chosen; same lean.
 - `Toggle`: knob and track colour travel together, the On/Off labels crossfade, and the knob squishes 4px toward its travel while held. `Slider`: the knob grows while held and the value bubble rises from it; fill and knob track the pointer exactly, and key steps ease.
@@ -181,7 +183,7 @@ Public `--mochi-*` tokens, with values per theme from `MochiThemeWrapper.scss`. 
 | Token | Dark | Light |
 | --- | --- | --- |
 | `--mochi-text` | `#ffffff` | `#1a1a1a` |
-| `--mochi-text-muted` | `#a0a0a0` | `#555555` |
+| `--mochi-text-muted` | `#c0c0c0` | `#555555` |
 | `--mochi-text-faint` | `#666666` | `#888888` |
 | `--mochi-bg` | `#1a1a1a` | `#f5f5f5` |
 | `--mochi-surface` | `#2a2a2a` | `#ffffff` |
@@ -189,9 +191,9 @@ Public `--mochi-*` tokens, with values per theme from `MochiThemeWrapper.scss`. 
 | `--mochi-hover` / `--mochi-active` / `--mochi-stripe` | white at 6% / 10% / 3% | black at 4% / 8% / 2% |
 | `--mochi-primary` | `#5ab8f5` | `#357099` |
 | `--mochi-primary-hover` | `#6ba5db` | `#2f6490` |
-| `--mochi-primary-text` | `#ffffff` | `#ffffff` |
+| `--mochi-primary-text` | `#101820` | `#ffffff` |
 | `--mochi-primary-soft` | `rgba(91,157,217,0.18)` | `rgba(53,112,153,0.12)` |
-| `--mochi-success` / `--mochi-warning` / `--mochi-error` / `--mochi-info` | `#4caf50` / `#ff9800` / `#ef5350` / `#2196f3` | `#388e3c` / `#e65100` / `#c62828` / `#1565c0` |
+| `--mochi-success` / `--mochi-warning` / `--mochi-error` / `--mochi-info` | `#4caf50` / `#ff9800` / `#ef5350` / `#2196f3` | `#2e7d32` / `#e65100` / `#c62828` / `#1565c0` |
 
 **Panels, fields and controls**
 
@@ -202,8 +204,8 @@ Public `--mochi-*` tokens, with values per theme from `MochiThemeWrapper.scss`. 
 | `--mochi-pane-edge` | `#333333` | `#cccccc` |
 | `--mochi-panel-shadow-bg` | `#1a1a1a` | `#f5f5f5` |
 | `--mochi-panel-shadow-tint` | `#606060` | `rgba(0,0,0,0.3)` |
-| `--mochi-panel-text-muted` | `#c0c0c0` | `var(--mochi-text-muted)` |
-| `--mochi-panel-button-text` | `#b4b4b4` | `var(--mochi-button-text)` |
+| `--mochi-panel-text-muted` | `#d0d0d0` | `var(--mochi-text-muted)` |
+| `--mochi-panel-button-text` | `#c8c8c8` | `var(--mochi-button-text)` |
 | `--mochi-panel-hover` | `#4d4d4d` | `#ececec` |
 | `--mochi-surface-material` | `var(--mochi-panel-bg)` | `var(--mochi-panel-bg)` |
 | `--mochi-field-bg` | `#606060` | `var(--mochi-surface)` |
@@ -211,7 +213,7 @@ Public `--mochi-*` tokens, with values per theme from `MochiThemeWrapper.scss`. 
 | `--mochi-field-text` | `#eeeeee` | `var(--mochi-text)` |
 | `--mochi-field-placeholder` | `#c4c4c4` | `var(--mochi-text-faint)` |
 | `--mochi-popup-border` | `#646464` | `#646464` |
-| `--mochi-button-text` | `#a0a0a0` | `#333333` |
+| `--mochi-button-text` | `#c8c8c8` | `#333333` |
 | `--mochi-toggle-knob` | `#404040` | `#ffffff` |
 | `--mochi-mark` (unchecked Radio/Checkbox fill) | `#c4c4c4` | `#ffffff` |
 | `--mochi-slider-track` | `#646464` | `#a2a2a2` |
@@ -247,8 +249,9 @@ The light ring follows primary because the accent is only 1.64:1 on a light grou
 | `--mochi-font-display` | `"Mochi Light", "Prelude", sans-serif` |
 | `--mochi-disabled-opacity` | `0.4` |
 | `--mochi-ease-forward` | `cubic-bezier(0.16, 1, 0.3, 1)` |
-| `--mochi-ease-arrive` | `cubic-bezier(0.22, 1, 0.36, 1)` |
-| `--mochi-duration-focus`, `-reduced`, `-control`, `-arrive`, `-stack`, `-press` | 120ms, 150ms, 200ms, 220ms, 260ms, 300ms |
+| `--mochi-ease-arrive` | `cubic-bezier(0.22, 0.12, 0.26, 1)` |
+| `--mochi-ease-stack` | `cubic-bezier(0.24, 0.08, 0.22, 1)` |
+| `--mochi-duration-focus`, `-reduced`, `-control`, `-arrive`, `-stage`, `-stack`, `-return`, `-press` | 120ms, 150ms, 200ms, 220ms, 260ms, 360ms, 300ms, 300ms |
 | `--mochi-peek-width`, `--mochi-peek-width-narrow` | 80px, 20px (RepanelStack slivers) |
 | `--mochi-screen-narrow`, `--mochi-screen-wide` | 768px, 1280px (informational) |
 | `--mochi-spinner-circle`, `-square`, `-triangle` and their `-outline` values | `#ff4a4a`, `#69cdff`, `#ffb80d`; `#a12c2c`, `#33647c`, `#5d4305`. Fixed constants from the webOS guide, not for retheming |
@@ -269,7 +272,7 @@ The primary clickable action. Use it for actions; use `ViewSelectButton` to swit
 | `disabled` | `boolean` | `false` |
 | `children` | `ReactNode` | `'Button'` |
 
-Other `<button>` attributes are forwarded. `type` is the visual variant, not the native type; use `htmlType="submit"` to submit a form (the default `'button'` keeps a Button inside a `<form>` from submitting it). `type="disabled"` is the same as `disabled`. `type="dropdown"` adds a chevron. `appearance="caps"` is the classic bracketed label with an accent bar; `"drop"` is a shaped button (`--mochi-button-radius`, `--mochi-button-bg`, `--mochi-button-ink`).
+Other `<button>` attributes are forwarded. `type` is the visual variant, not the native type; use `htmlType="submit"` to submit a form (the default `'button'` keeps a Button inside a `<form>` from submitting it). `type="disabled"` is the same as `disabled`. `type="dropdown"` gives the command a blue text label with no added chevron. A field that shows the current selection uses `Dropdown`. `appearance="caps"` is the classic bracketed label with an accent bar; `"drop"` is a shaped button (`--mochi-button-radius`, `--mochi-button-bg`, `--mochi-button-ink`).
 
 Colour carries meaning: `affirmative` (green) for the positive choice in a decision, `warning` (red) only for a destructive one, `blue` sparingly, plain for Cancel.
 
@@ -518,7 +521,7 @@ A small status pill or round count. Renders nothing when there is no label and n
 | `children` / `content` | `ReactNode` / `string \| number` | – (children win) |
 | `variant` | `'default' \| 'success' \| 'warning' \| 'error' \| 'danger' \| 'info'` | `'default'` |
 | `count` | `number` | – (shows a count pill after the label) |
-| `background` / `color` | `string` | variant colour / white (dark ink on `warning`) |
+| `background` / `color` | `string` | Theme pair for the variant. Supply both colours for a custom fill. |
 
 ```jsx
 <Badge variant="success">Active</Badge>
@@ -568,14 +571,17 @@ Write the text in title case; CSS uppercases it. It renders with `role="heading"
 <Label as="h2">Settings</Label>
 ```
 
-### Divider and NubbinDivider
+### Divider, WordDivider and NubbinDivider
 
 `Divider` is a two-cap line that fades in from each outer edge. Props: `orientation` (`'horizontal' | 'vertical'`, default `'horizontal'`), `thickness` (px, default `4`).
+
+Use `WordDivider` for a named change inside a continuous list. Give it a short phrase as children or `content`. The label wraps between two dotted rules and names a horizontal separator for assistive technology. Leave it out when there is only one group.
 
 `NubbinDivider` is a line with a nubbin (a small pointer) in it, for linking a section to the control above or beside it. Props: `nubbin` (`'up' | 'down' | 'left' | 'right'` or one of eight corner variants such as `'top-left-up'`, default `'up'`), `nubbinOffset` (CSS left value, default `'50%'`), `orientation` (`'horizontal'`), `thickness` (px of the lines either side, default `2`; the nubbin image is a fixed size). A corner variant draws one cap, on the side it trails toward.
 
 ```jsx
 <Divider />
+<WordDivider>Earlier</WordDivider>
 <NubbinDivider nubbin="up" nubbinOffset="120px" />
 ```
 
@@ -828,6 +834,10 @@ A stack with fixed panels:
 
 Notes: the stack is `role="group"` with `aria-roledescription="stacked panels"`; each grabber is a `role="slider"` named "Close panel" (front) or "Show more panels". Under Reduced motion panel travel becomes a fade; under Off it is instant.
 
+Closed panels are inert. When a shortcut reveals a field, focus it after the panel becomes active. Tab can still reach the visible parent columns and the button on a collapsed panel. Cancelling a swipe restores the previous layout.
+
+After building the library, run `npm run check:panels` with Playwright Chromium or `BROWSER=firefox npm run check:panels` with Playwright Firefox to check focus, dragging, keyboard controls and resizing.
+
 ## Overlays
 
 Overlays stack. `Dialog`, `PopupPanel`, the `Dropdown` menu, the `DateInput` calendar and a modal `SlidingMenu` each register while open, and Escape or an outside press dismisses only the topmost one. `DateInput`'s `value`, `minDate` and `maxDate` accept a `Date`, a full ISO string, or a date-only `'YYYY-MM-DD'` string, which is read as a local calendar day.
@@ -930,7 +940,7 @@ An edge-anchored navigation drawer, with a content shifter that slides your page
 | `position` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'left'` |
 | `isOpen` | `boolean` | `false` |
 | `onOpenChange` | `(open: boolean) => void` | – |
-| `duration` | `number` (ms) | `--mochi-duration-stack` (260ms) |
+| `duration` | `number` (ms) | `--mochi-duration-stack` (360ms) |
 | `closeOnEscape` | `boolean` | `true` |
 | `closeOnBackdropClick` | `boolean` | `true` |
 | `showBackdrop` | `boolean` | `true` |
@@ -947,7 +957,7 @@ The menu is controlled when you pass `onOpenChange` (then you own `isOpen`); wit
 
 Look: rows are 54px with the 32px inset and Mochi Medium bold italic labels; icons sit in a fixed 24px column in muted ink. The active row takes the accent-soft tint and a 3px by 20px accent bar on its leading edge; there is one bar, and it slides between rows. Disabled rows dim to `--mochi-disabled-opacity`; `danger` and `success` rows use `--mochi-panel-error` and `--mochi-panel-success` (4.5:1 on the panel). `top` and `bottom` menus are a sheet of rows (560px centred, full width on a phone, the 24px corner on the page side), not a bar of side-by-side items.
 
-Motion: Full slides the panel in from its own edge over `--mochi-duration-stack` on `--mochi-ease-forward`, and back out the same way; the backdrop fades; the active bar moves over `--mochi-duration-control`. Reduced fades the panel and backdrop (at most `--mochi-duration-reduced`) and the bar cuts to the new row; Off is instant.
+Motion: Full slides the panel in from its own edge over `--mochi-duration-stack` on `--mochi-ease-stack`, and back out the same way; the backdrop fades; the active bar moves over `--mochi-duration-control`. Reduced fades the panel and backdrop (at most `--mochi-duration-reduced`) and the bar cuts to the new row; Off is instant.
 
 Accessibility: with a backdrop the menu is `role="dialog"` with `aria-modal` (without one, `role="navigation"`), labelled by `title` (else "Menu", or your own `aria-label`). Focus moves to the first enabled item on open and returns to the opener on close; Tab stays inside while the backdrop is shown; Escape closes (`closeOnEscape`) the topmost layer only. A closed menu is hidden, so nothing in it takes focus. The active item has `aria-current="page"`.
 

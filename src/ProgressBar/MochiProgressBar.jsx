@@ -14,7 +14,7 @@ const colorMap = {
   blue:   "var(--mochi-accent, #69cdff)",
   yellow: "var(--mochi-selected, #ffb80d)",
   red:    "var(--mochi-error, #c62828)",
-  green:  "var(--mochi-success, #388e3c)",
+  green:  "var(--mochi-success, #2e7d32)",
 };
 
 const Container = styled.div`

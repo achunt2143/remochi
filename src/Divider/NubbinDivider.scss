@@ -12,23 +12,16 @@
 // nubbin since which edge is "flush" isn't the same for every one.
 
 .mochi-nubbin-divider {
-  // The parts are positioned absolutely from whole-pixel offsets computed
-  // in NubbinDivider.jsx (a flex row would put the nubbin on whatever
-  // fraction of a pixel the stretching caps leave it at).
+  // The SVG and both caps use the same rounded offset. Resolving it here
+  // keeps layout out of the JavaScript path when a panel first opens.
   position: relative;
   width: 100%;
   overflow: visible;      // let the nubbin overhang above the line
 
-  // A zero-size marker at `nubbinOffset`, measured to find where the nubbin
-  // goes; it never paints.
-  &__probe {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 0;
-    height: 0;
-    visibility: hidden;
-    pointer-events: none;
+  --nubbin-centered: calc(var(--nubbin-center) - var(--nubbin-length) / 2);
+  --nubbin-start: clamp(0px, var(--nubbin-centered), 100% - var(--nubbin-length));
+  @supports (left: round(nearest, 50%, 1px)) {
+    --nubbin-start: clamp(0px, round(nearest, var(--nubbin-centered), 1px), round(nearest, 100%, 1px) - var(--nubbin-length));
   }
 
   // ── Caps ──────────────────────────────────────────────────

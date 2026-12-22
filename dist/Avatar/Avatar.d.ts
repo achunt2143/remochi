@@ -10,6 +10,7 @@
  *   src       {string}      Image URL
  *   alt       {string}      Image alt text and accessible name (default: name)
  *   name      {string}      Initials fallback and accessible name
+ *   initials  {string}      Explicit monogram in place of initials derived from name
  *   icon      {ReactNode}   Shown when there is no image and no name
  *   size      {'sm'|'md'|'lg'|'xl'|number}  24 / 40 / 56 / 96 px, or px.
  *                           Default: 'md'

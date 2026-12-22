@@ -9,6 +9,8 @@ export interface AvatarProps
   src?: string;
   /** Image alt text and accessible name. Default: `name`. */
   alt?: string;
+  /** Optional preformatted monogram, including both letters of a single name. */
+  initials?: string;
   /** Initials fallback (first letters of up to two words) and accessible name. */
   name?: string;
   /** Shown when there is no image and no `name`. */
@@ -61,6 +63,28 @@ export interface ButtonProps
 export const Button: React.ForwardRefExoticComponent<
   ButtonProps & React.RefAttributes<HTMLButtonElement>
 >;
+
+type LocalButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'type'>;
+export interface FilterButtonProps extends LocalButtonProps {
+  active?: boolean;
+  count?: number | string;
+  appearance?: 'soft' | 'line';
+}
+export const FilterButton: React.ForwardRefExoticComponent<FilterButtonProps & React.RefAttributes<HTMLButtonElement>>;
+export interface ToolButtonProps extends LocalButtonProps {
+  size?: number | string;
+}
+export const ToolButton: React.ForwardRefExoticComponent<ToolButtonProps & React.RefAttributes<HTMLButtonElement>>;
+export interface BreadcrumbProps extends LocalButtonProps {
+  first?: boolean;
+  current?: boolean;
+}
+export const Breadcrumb: React.FC<BreadcrumbProps>;
+export interface IndexBarProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onSelect'> {
+  items?: { value: string; label?: string; disabled?: boolean }[];
+  onSelect?: (value: string) => void;
+}
+export const IndexBar: React.FC<IndexBarProps>;
 
 export interface RadioProps
   extends Omit<React.LabelHTMLAttributes<HTMLLabelElement>, 'onChange'> {
@@ -120,6 +144,8 @@ export const Checkbox: React.FC<CheckboxProps>;
 // ---------------------------------------------------------------------------
 export interface CollapsableProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onToggle' | 'title'> {
+  /** Leave the header out when another control owns the disclosure. */
+  headerless?: boolean;
   title?: string;
   children?: React.ReactNode;
   isOpen?: boolean;
@@ -184,6 +210,13 @@ export const Dialog: React.FC<DialogProps>;
 // ---------------------------------------------------------------------------
 // Divider
 // ---------------------------------------------------------------------------
+export interface WordDividerProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
+  content?: string;
+  children?: string;
+}
+/** A short phrase between two dotted rules. */
+export const WordDivider: React.FC<WordDividerProps>;
+
 export interface DividerProps extends React.HTMLAttributes<HTMLDivElement> {
   /** @default 'horizontal' */
   orientation?: 'horizontal' | 'vertical';
@@ -331,11 +364,12 @@ export interface ItemProps
   icon?: React.ReactNode | string;
   rightContent?: React.ReactNode;
   onClick?: React.MouseEventHandler<HTMLDivElement>;
+  iconLabel?: string;
   onIconClick?: React.MouseEventHandler<HTMLDivElement>;
   selected?: boolean;
   disabled?: boolean;
   hoverable?: boolean;
-  variant?: 'default' | 'compact' | 'detailed';
+  variant?: 'default' | 'compact' | 'detailed' | 'plain';
   className?: string;
 }
 export const Item: React.FC<ItemProps>;
@@ -741,6 +775,8 @@ export interface SliderProps
   min?: number;
   max?: number;
   step?: number;
+  /** Use a readout beside the slider and omit the floating value. */
+  compact?: boolean;
   onChange?: (value: number) => void;
 }
 export const Slider: React.FC<SliderProps>;
@@ -992,6 +1028,8 @@ export interface WizardProps extends React.HTMLAttributes<HTMLDivElement> {
   /** The completion list the default tracking would produce for this navigation. Fires whether or not `completedSteps` is set. */
   onCompletedStepsChange?: (completedSteps: number[], detail: WizardNavigationDetail) => void;
   showStepNumbers?: boolean;
+  finishLabel?: string;
+  finishVariant?: 'normal' | 'warning' | 'affirmative' | 'blue';
   allowSkip?: boolean;
   className?: string;
 }
@@ -1019,3 +1057,25 @@ export function useWidthClass(
  * `border-radius` string (e.g. `'16px 4px 16px 16px'` from about 56px up).
  */
 export function waterdropRadius(size: number): string;
+
+export interface TileButtonProps extends LocalButtonProps {
+  size?: number;
+  caption?: React.ReactNode;
+}
+export const TileButton: React.ForwardRefExoticComponent<TileButtonProps & React.RefAttributes<HTMLButtonElement>>;
+export interface WizardTextProps extends React.HTMLAttributes<HTMLElement> {
+  part?: 'title' | 'description';
+}
+export const WizardText: React.FC<WizardTextProps>;
+export interface DialogSurfaceProps extends Omit<React.HTMLAttributes<HTMLDivElement | HTMLFormElement>, 'title'> {
+  as?: 'div' | 'form';
+  title?: React.ReactNode;
+  titleProps?: React.HTMLAttributes<HTMLHeadingElement> & { [key: `data-${string}`]: unknown };
+  icon?: React.ReactNode;
+  contentProps?: React.HTMLAttributes<HTMLDivElement> & { [key: `data-${string}`]: unknown };
+  actions?: React.ReactNode;
+  closeButton?: React.ReactNode;
+  size?: 'small' | 'default' | 'large';
+  tone?: 'normal' | 'error' | 'warning';
+}
+export const DialogSurface: React.ForwardRefExoticComponent<DialogSurfaceProps & React.RefAttributes<HTMLDivElement | HTMLFormElement>>;

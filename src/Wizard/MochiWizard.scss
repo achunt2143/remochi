@@ -2,7 +2,7 @@
 .mochi-wizard {
   display: flex;
   flex-direction: column;
-  // Panel tone (#f5f5f5 light / #404040 dark), like Repanel — a pure white
+  // Panel tone (#f5f5f5 light / #404040 dark), like Repanel â€” a pure white
   // block on the #f5f5f5 page glared in light mode.
   background: var(--mochi-panel-bg, var(--mochi-surface));
   border-radius: var(--mochi-corner, 16px);
@@ -35,7 +35,7 @@
       cursor: pointer;
 
       .mochi-wizard-step-indicator:hover {
-        transform: scale(1.1);
+        background: var(--mochi-primary-soft);
         border-color: var(--mochi-primary);
       }
     }
@@ -45,12 +45,11 @@
         background: var(--mochi-primary);
         border-color: var(--mochi-primary);
         color: var(--mochi-primary-text);
-        box-shadow: 0 0 16px rgba(0, 0, 0, 0.15);
       }
 
       .mochi-wizard-step-label {
-        color: var(--mochi-primary);
-        font-weight: 600;
+        color: var(--mochi-text);
+        font-weight: 700;
       }
     }
 
@@ -80,13 +79,12 @@
       align-items: center;
       justify-content: center;
       font-weight: 600;
-      color: var(--mochi-text-muted);
+      color: var(--mochi-panel-text-muted);
       z-index: 2;
       transition:
         background-color var(--mochi-duration-control, 160ms) var(--mochi-ease-forward, ease),
         border-color var(--mochi-duration-control, 160ms) var(--mochi-ease-forward, ease),
         color var(--mochi-duration-control, 160ms) var(--mochi-ease-forward, ease),
-        box-shadow var(--mochi-duration-control, 160ms) var(--mochi-ease-forward, ease),
         transform var(--mochi-duration-control, 160ms) var(--mochi-ease-forward, ease);
     }
 
@@ -99,7 +97,7 @@
     &-label {
       margin-top: 8px;
       font-size: 12px;
-      color: var(--mochi-text-muted);
+      color: var(--mochi-panel-text-muted);
       text-align: center;
       max-width: 80px;
       word-wrap: break-word;
@@ -180,10 +178,10 @@
 
 // A step's content enters from the side it came from, a short way, fading in.
 .mochi-wizard-enter-right {
-  animation: mochi-wizard-from-right var(--mochi-duration-control, 160ms) var(--mochi-ease-arrive, ease) backwards;
+  animation: mochi-wizard-from-right var(--mochi-duration-stage, 260ms) var(--mochi-ease-arrive, ease) backwards;
 }
 .mochi-wizard-enter-left {
-  animation: mochi-wizard-from-left var(--mochi-duration-control, 160ms) var(--mochi-ease-arrive, ease) backwards;
+  animation: mochi-wizard-from-left var(--mochi-duration-stage, 260ms) var(--mochi-ease-arrive, ease) backwards;
 }
 
 @keyframes mochi-wizard-from-right {
@@ -193,4 +191,36 @@
 @keyframes mochi-wizard-from-left {
   from { opacity: 0; transform: translateX(-12px); }
   to   { opacity: 1; transform: translateX(0); }
+}
+
+// The available space belongs to the page. Keep navigation visible in
+// short windows and name the current step when the full sequence won't fit.
+.mochi-wizard {
+  container-type: inline-size;
+
+  &-position { display: none; }
+  &-step:focus-visible { outline: 2px solid var(--mochi-focus-ring, var(--mochi-primary)); }
+  &-actions, &-header { flex-shrink: 0; }
+  &-content { min-height: 0; }
+}
+
+@mixin compact-wizard {
+  .mochi-wizard-steps { display: none; }
+  .mochi-wizard-position {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--mochi-text);
+    font-family: 'Mochi Bold Oblique', sans-serif;
+    span + span { font: 0.875rem 'Mochi', sans-serif; }
+  }
+  .mochi-wizard-header, .mochi-wizard-actions { padding: 10px 16px; }
+  .mochi-wizard-content { padding: 12px 16px; }
+}
+@container (max-width: 640px) { @include compact-wizard; }
+@media (max-height: 560px) { @include compact-wizard; }
+@container (max-width: 400px) {
+  .mochi-wizard-actions { flex-wrap: wrap; gap: 4px; padding-inline: 8px; }
+  .mochi-wizard-actions-right { margin-left: auto; }
 }

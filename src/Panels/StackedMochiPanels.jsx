@@ -36,7 +36,7 @@ const FLICK_VELOCITY_PX_MS = 0.5;
 const PEEK_DRAG_PX = 24;
 // How long a replaced prediction stays mounted while it leaves to the right
 // (a little over --mochi-duration-stack; Off and Reduced cut it sooner).
-const PEEK_LEAVE_MS = 300;
+const PEEK_LEAVE_MS = 400;
 // --mochi-peek-width / --mochi-peek-width-narrow, if the theme isn't there.
 const PEEK_PX = 80;
 const PEEK_PX_NARROW = 20;
@@ -224,6 +224,13 @@ const RepanelStack = React.forwardRef(function RepanelStack(props, ref) {
   );
   const activeIndex = clampIndex(isIndexControlled ? activeIndexProp : indexState, panelCount, wrap);
 
+  // A newly appended active child has no previous CSS box. Only give it a
+  // starting position on forward navigation, never on the initial render.
+  const [navigation, setNavigation] = useState({ index: activeIndex, direction: 'rest' });
+  if (navigation.index !== activeIndex) {
+    setNavigation({ index: activeIndex, direction: activeIndex > navigation.index ? 'forward' : 'back' });
+  }
+
   // ---- Reveal (controlled / uncontrolled) --------------------------------
   const isRevealControlled = revealProp != null;
   const [revealState, setRevealState] = useState(() =>
@@ -246,6 +253,9 @@ const RepanelStack = React.forwardRef(function RepanelStack(props, ref) {
   // Continuous reveal while dragging a PARENT panel's grabber; overrides the
   // committed value for display. Uncapped by the configured snapPoints —
   // see resolveReveal — so a drag can reveal parents beyond the default.
+  // A three-step preference on a two-panel stack has only two visible
+  // steps. Start gestures and arrow navigation at the actual column edge.
+  const visibleReveal = Math.min(committedReveal, bounds.min + activeIndex);
   const [dragReveal, setDragReveal] = useState(null);
   const reveal = dragReveal != null ? dragReveal : committedReveal;
 
@@ -266,6 +276,15 @@ const RepanelStack = React.forwardRef(function RepanelStack(props, ref) {
   // Narrow is up to narrowFitWidth.
   const widthClass = useWidthClass(rootRef, { narrow: narrowFitWidth });
   const isNarrow = narrowFit && widthClass === 'narrow';
+  const singleColumn = isNarrow && narrowBehavior !== 'stack';
+  // Changing layout mode is a resize, not navigation. Applying the new
+  // column widths immediately avoids a second slide after the resize.
+  const [settledMode, setSettledMode] = useState(singleColumn);
+  useIsoLayoutEffect(() => {
+    if (settledMode === singleColumn) return undefined;
+    const frame = requestAnimationFrame(() => setSettledMode(singleColumn));
+    return () => cancelAnimationFrame(frame);
+  }, [singleColumn, settledMode]);
   const peekPx = usePeekPx(rootRef, widthClass === 'narrow');
   const pastPx = keepPast ? peekPx : 0;
 
@@ -273,25 +292,13 @@ const RepanelStack = React.forwardRef(function RepanelStack(props, ref) {
   // panels. It never carries a nubbin (see the map loop below), so when
   // it's the leftmost visible panel there's nothing to reserve room for and
   // the viewport can sit flush — see .repanel__viewport's
-  // data-first-child-visible rule. When narrow, index 0 has no grabber (flush),
-  // but index > 0 has its own grabber and requires the 20px inset so the nubbin
-  // isn't clipped by root's overflow:hidden.
+  // data-first-child-visible rule. In single-column mode the layout
+  // descriptor owns the gutter so the base stays flush during a drag.
   const isFirstChildVisible = useMemo(() => {
     if (panelCount === 0) return true;
-    // Mid-close-drag, use whichever endpoint (before/after the close) the
-    // gesture is currently closer to, so the inset doesn't jump ahead of
-    // the visual blend. Narrow single-column mode keeps the closing panel's
-    // endpoint for the whole drag: that panel stays in front, under the
-    // finger, so flipping the inset halfway would jerk it sideways.
-    const singleColumn = isNarrow && narrowBehavior !== 'stack';
-    const forActiveIndex = closeDrag
-      ? closeDrag.progress < 0.5 || singleColumn
-        ? closeDrag.fromIndex
-        : closeDrag.toIndex
-      : activeIndex;
     return getPanelDescriptor({
       index: 0,
-      activeIndex: forActiveIndex,
+      activeIndex,
       panelCount,
       reveal,
       config,
@@ -299,7 +306,7 @@ const RepanelStack = React.forwardRef(function RepanelStack(props, ref) {
       narrowBehavior,
       pastPx,
     }).visible;
-  }, [isNarrow, panelCount, activeIndex, closeDrag, reveal, config, narrowBehavior, pastPx]);
+  }, [isNarrow, panelCount, activeIndex, reveal, config, narrowBehavior, pastPx]);
 
   // ---- Commit helpers ----------------------------------------------------
   const commitActiveIndex = useCallback(
@@ -452,13 +459,29 @@ const RepanelStack = React.forwardRef(function RepanelStack(props, ref) {
     if (!l) return;
     window.removeEventListener('pointermove', l.move);
     window.removeEventListener('pointerup', l.up);
-    window.removeEventListener('pointercancel', l.up);
+    window.removeEventListener('pointercancel', l.cancel);
+    window.removeEventListener('blur', l.cancel);
+    l.el.removeEventListener('lostpointercapture', l.cancel);
     dragListenersRef.current = null;
   }, []);
 
   // Belt-and-suspenders: drop any listeners left behind if the component
   // unmounts mid-drag.
   useEffect(() => endDragListeners, [endDragListeners]);
+
+  const cancelDrag = useCallback(() => {
+    endDragListeners();
+    grabRef.current = closeRef.current = null;
+    setIsRevealDragging(false);
+    setCloseDrag(null);
+    setDragReveal(null);
+  }, [endDragListeners]);
+
+  // A resize across the breakpoint or external navigation invalidates
+  // both the captured pixel width and the gesture's original destination.
+  useIsoLayoutEffect(() => {
+    if (dragListenersRef.current) cancelDrag();
+  }, [isNarrow, activeIndex, panelCount, cancelDrag]);
 
   const onGrabberPointerMove = useCallback(
     (e) => {
@@ -525,10 +548,10 @@ const RepanelStack = React.forwardRef(function RepanelStack(props, ref) {
           if (progress >= CLOSE_COMMIT_THRESHOLD || isFlick) {
             commitActiveIndex(c.toIndex, 'grabber');
           }
-        } else if (!isNarrow) {
+        } else if (dx < 0 && !isNarrow) {
           const deltaUnits = dx / Math.max(1, config.peek);
           const next = resolveReveal(c.startReveal + deltaUnits, config.snapPoints, Math.max(0, activeIndex));
-          commitReveal(next, 'grabber');
+          if (next !== c.startReveal) commitReveal(next, 'grabber');
         }
         return;
       }
@@ -545,14 +568,14 @@ const RepanelStack = React.forwardRef(function RepanelStack(props, ref) {
       const next = resolveReveal(g.startReveal + deltaUnits, config.snapPoints, Math.max(0, activeIndex));
       setIsRevealDragging(false);
       setDragReveal(null);
-      commitReveal(next, 'grabber');
+      if (next !== g.startReveal) commitReveal(next, 'grabber');
     },
     [config.peek, config.snapPoints, activeIndex, isNarrow, commitActiveIndex, commitReveal, endDragListeners]
   );
 
   const onGrabberPointerDown = useCallback(
     (idx) => (e) => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.button !== 0 || dragListenersRef.current) return;
       e.stopPropagation();
       const grabberEl = e.currentTarget;
 
@@ -564,8 +587,8 @@ const RepanelStack = React.forwardRef(function RepanelStack(props, ref) {
         // switches to swipe-to-close.
         const structuralMax = bounds.min + Math.max(0, activeIndex);
         if (!isNarrow && committedReveal < structuralMax) {
-          grabRef.current = { el: grabberEl, startX: e.clientX, startReveal: committedReveal };
-          setDragReveal(committedReveal);
+          grabRef.current = { el: grabberEl, startX: e.clientX, startReveal: visibleReveal };
+          setDragReveal(visibleReveal);
         } else {
           const panelEl = grabberEl.closest('.repanel__panel');
           const viewportEl = rootRef.current ? rootRef.current.querySelector('.repanel__viewport') : null;
@@ -579,13 +602,12 @@ const RepanelStack = React.forwardRef(function RepanelStack(props, ref) {
             fromIndex: activeIndex,
             toIndex: activeIndex - 1,
             containerWidth,
-            startReveal: committedReveal,
+            startReveal: visibleReveal,
           };
-          setCloseDrag({ fromIndex: activeIndex, toIndex: activeIndex - 1, progress: 0, containerWidth });
         }
       } else {
-        grabRef.current = { el: grabberEl, startX: e.clientX, startReveal: committedReveal };
-        setDragReveal(committedReveal);
+        grabRef.current = { el: grabberEl, startX: e.clientX, startReveal: visibleReveal };
+        setDragReveal(visibleReveal);
       }
       setIsRevealDragging(true);
 
@@ -596,14 +618,20 @@ const RepanelStack = React.forwardRef(function RepanelStack(props, ref) {
       }
 
       endDragListeners();
-      const move = (ev) => onGrabberPointerMove(ev);
-      const up = (ev) => onGrabberPointerUp(ev);
-      dragListenersRef.current = { move, up };
+      const { pointerId } = e;
+      const move = (ev) => { if (ev.pointerId === pointerId) onGrabberPointerMove(ev); };
+      const up = (ev) => { if (ev.pointerId === pointerId) onGrabberPointerUp(ev); };
+      const cancel = (ev) => {
+        if (ev.type === 'blur' || ev.pointerId === pointerId) cancelDrag();
+      };
+      dragListenersRef.current = { el: grabberEl, move, up, cancel };
       window.addEventListener('pointermove', move);
       window.addEventListener('pointerup', up);
-      window.addEventListener('pointercancel', up);
+      window.addEventListener('pointercancel', cancel);
+      window.addEventListener('blur', cancel);
+      grabberEl.addEventListener('lostpointercapture', cancel);
     },
-    [committedReveal, activeIndex, isNarrow, bounds.min, endDragListeners, onGrabberPointerMove, onGrabberPointerUp]
+    [committedReveal, visibleReveal, activeIndex, isNarrow, bounds.min, cancelDrag, endDragListeners, onGrabberPointerMove, onGrabberPointerUp]
   );
 
   // Double-click a nubbin to instantly close as if fully swiped away —
@@ -633,13 +661,13 @@ const RepanelStack = React.forwardRef(function RepanelStack(props, ref) {
       }
       if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
         e.preventDefault();
-        commitReveal(stepSnap(committedReveal, config.snapPoints, +1), 'method');
+        commitReveal(stepSnap(visibleReveal, config.snapPoints, +1), 'method');
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
         e.preventDefault();
-        commitReveal(stepSnap(committedReveal, config.snapPoints, -1), 'method');
+        commitReveal(stepSnap(visibleReveal, config.snapPoints, -1), 'method');
       }
     },
-    [committedReveal, config.snapPoints, commitReveal, activeIndex, commitActiveIndex]
+    [visibleReveal, config.snapPoints, commitReveal, activeIndex, commitActiveIndex]
   );
 
   // ---- Root keyboard navigation (panels) ---------------------------------
@@ -713,6 +741,8 @@ const RepanelStack = React.forwardRef(function RepanelStack(props, ref) {
       ref={rootRef}
       className={`repanel ${className}`.trim()}
       data-animate={animate ? 'true' : 'false'}
+      data-direction={navigation.direction}
+      data-single={singleColumn ? 'true' : undefined}
       data-narrow={isNarrow ? 'true' : undefined}
       data-narrow-behavior={isNarrow ? narrowBehavior : undefined}
       data-dragging={isRevealDragging ? 'true' : undefined}
@@ -753,15 +783,20 @@ const RepanelStack = React.forwardRef(function RepanelStack(props, ref) {
               narrowBehavior,
               pastPx,
             });
-            isActive = closeDrag.progress < 0.5 ? idx === closeDrag.fromIndex : idx === closeDrag.toIndex;
+            isActive = idx === closeDrag.fromIndex;
           } else {
             d = getPanelDescriptor({ index: idx, activeIndex, panelCount, reveal, config, isNarrow, narrowBehavior, pastPx });
             isActive = idx === activeIndex;
           }
-          const noTransition = isRevealDragging || !!closeDrag;
+          const noTransition = isRevealDragging || !!closeDrag || singleColumn !== settledMode;
 
+          // An ahead panel is one of its own widths beyond its open slot.
+          // Keep that slot fixed during travel. A drag still supplies literal
+          // interpolated pixel positions with transitions disabled.
+          const parked = d.role === 'ahead' && !closeDrag;
           const style = {
-            left: typeof d.left === 'number' ? `${d.left}px` : d.left,
+            left: `${d.left}px`,
+            transform: parked ? 'translateX(100%)' : undefined,
             width: typeof d.width === 'number' ? `${d.width}px` : d.width,
             opacity: d.opacity,
             zIndex: d.zIndex,
@@ -781,7 +816,10 @@ const RepanelStack = React.forwardRef(function RepanelStack(props, ref) {
           // The nearest parent, collapsed: the left sliver, a button back to it.
           // Its Repanel shows only its surface, scallop and Header (`door`).
           const isPast = !closeDrag && d.role === 'past';
-          const doorProps = isPast && child.type === Repanel ? { door: true } : null;
+          // The narrow sliver already hides its entire body in CSS. Keep its
+          // contents mounted so closing a sheet restores scroll and live sessions
+          // without rebuilding the previous panel in the middle of a swipe.
+          const doorProps = isPast && !singleColumn && child.type === Repanel ? { door: true } : null;
           const content =
             showGrabber && child.type === Repanel
               ? React.cloneElement(child, { handle: true, ...doorProps })
@@ -799,7 +837,10 @@ const RepanelStack = React.forwardRef(function RepanelStack(props, ref) {
               data-first-child={isFirstChild ? 'true' : undefined}
               data-no-transition={noTransition ? 'true' : undefined}
               style={style}
-              aria-hidden={!d.visible && !isActive ? true : undefined}
+              // aria-hidden alone still lets Tab and focus() enter a closed
+              // panel, including its grabber. Keep the live peek button usable.
+              ref={(el) => { if (el) el.inert = !d.interactive; }}
+              aria-hidden={!d.interactive ? true : undefined}
             >
               <div className="repanel__surface" ref={(el) => { if (el) el.inert = isPast; }}>{content}</div>
 
@@ -810,8 +851,8 @@ const RepanelStack = React.forwardRef(function RepanelStack(props, ref) {
                   aria-label={idx === activeIndex ? 'Close panel' : 'Show more panels'}
                   aria-orientation="horizontal"
                   aria-valuemin={bounds.min}
-                  aria-valuemax={bounds.max}
-                  aria-valuenow={committedReveal}
+                  aria-valuemax={Math.max(bounds.max, visibleReveal)}
+                  aria-valuenow={visibleReveal}
                   tabIndex={0}
                   onPointerDown={onGrabberPointerDown(idx)}
                   onKeyDown={onGrabberKeyDown(idx)}

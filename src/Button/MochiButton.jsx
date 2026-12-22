@@ -1,8 +1,7 @@
-import React, { useRef, useLayoutEffect, useState } from 'react';
+import React from 'react';
 import styled, { css } from "styled-components";
-import { FaChevronDown } from "react-icons/fa";
 
-// Theme-aware: normal/dropdown read theme tokens (see MochiThemeWrapper.scss's
+// Theme-aware: normal reads theme tokens (see MochiThemeWrapper.scss's
 // :root[data-mochi-theme] blocks) so this button follows the selected theme
 // instead of a fixed color; the var() fallbacks preserve this component's
 // original look if it's ever rendered outside a ThemeWrapper. "normal" uses
@@ -19,14 +18,14 @@ import { FaChevronDown } from "react-icons/fa";
 // (--mochi-accent) unless the variant has its own color.
 const colors = {
   normal:      "var(--mochi-button-text, #333)",
-  warning:     "var(--mochi-error, #c62828)",
-  affirmative: "var(--mochi-success, #388e3c)",
+  warning:     "var(--mochi-panel-error, var(--mochi-error, #c62828))",
+  affirmative: "var(--mochi-panel-success, var(--mochi-success, #2e7d32))",
   blue:        "var(--mochi-primary, #357099)",
   dropdown:    "var(--mochi-primary, #357099)",
   bar:         "var(--mochi-accent, #69cdff)",
 };
 
-const COLORED_VARIANTS = ["warning", "affirmative", "blue"];
+const COLORED_VARIANTS = ["warning", "affirmative", "blue", "dropdown"];
 
 // Label/bracket color: the variant's own color, else the normal text color.
 const textColor = (variant) =>
@@ -35,63 +34,6 @@ const textColor = (variant) =>
 // Press-bar color: the variant's own color, else the accent.
 const barColor = (variant) =>
   COLORED_VARIANTS.includes(variant) ? colors[variant] : colors.bar;
-
-// ── canvas text-width helper ─────────────────────────────────────────────────
-// One canvas is reused across all button instances (no DOM reflow).
-let _canvas = null;
-function measureTextWidth(text, font) {
-  if (typeof document === 'undefined') return 0;
-  if (!_canvas) _canvas = document.createElement('canvas');
-  const ctx = _canvas.getContext?.('2d');
-  if (!ctx) return 0;
-  ctx.font = font;
-  return ctx.measureText(text).width;
-}
-
-/**
- * Derives the canvas font string for the Label span from its computed style.
- */
-function buildLabelFont(computed) {
-  const { fontStyle, fontWeight, fontSize, fontFamily } = computed;
-  return `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
-}
-
-/**
- * Hook: returns the pixel width of the label text, measured via canvas.
- */
-function useLabelWidth(labelRef, children, enabled = true) {
-  const [width, setWidth] = useState(0);
-
-  useLayoutEffect(() => {
-    if (!enabled) {
-      setWidth(0);
-      return undefined;
-    }
-    const el = labelRef.current;
-    if (!el) return;
-
-    const measure = () => {
-      const text            = el.textContent ?? String(children ?? '');
-      const computed        = getComputedStyle(el);
-      const baseWidth       = measureTextWidth(text, buildLabelFont(computed));
-      const letterSpacingPx = parseFloat(computed.letterSpacing) || 0;
-      const spacingTotal    = letterSpacingPx * Math.max(text.length - 1, 0);
-
-      setWidth(baseWidth + spacingTotal);
-    };
-    measure();
-
-    // The label's web font (Prelude/bundled Lato) may still be loading on
-    // first render, and canvas measures with the fallback face until it
-    // arrives — so measure again once it has.
-    const fonts = typeof document !== 'undefined' ? document.fonts : undefined;
-    if (!fonts || !fonts.addEventListener) return;
-    fonts.addEventListener('loadingdone', measure);
-    return () => fonts.removeEventListener('loadingdone', measure);
-  }, [children, labelRef, enabled]);
-
-  return width;
-}
 
 // ── styled components ────────────────────────────────────────────────────────
 
@@ -170,7 +112,7 @@ const ButtonWrapper = styled.button`
   &.active:not(:disabled) {
     // Held: the bar grows in over 0.3s and the brackets spread over the
     // arrive duration; releasing settles back on the base transitions.
-    > div > span.mochi-underline {
+    > div > span > span.mochi-underline {
       transform: scaleX(1);
       opacity: 1;
       transition:
@@ -194,7 +136,17 @@ const TextContainer = styled.div`
   position: relative;
 `;
 
+// The ink follows the laid-out label, including icons, font swaps and zoom.
+// The upright caps are siblings, so spreading them never changes the line.
+const LabelGroup = styled.span`
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  position: relative;
+`;
+
 const UnderlineBar = styled.span`
+  inset-inline: 0;
   position: absolute;
   bottom: 4px;
   height: 3px;
@@ -240,13 +192,6 @@ const Label = styled.span`
   letter-spacing: 0.02em;
 `;
 
-const DropdownIcon = styled(FaChevronDown)`
-  color: ${({ $appearance }) => ($appearance === "drop" ? "currentColor" : colors.dropdown)};
-  margin-left: 6px;
-  font-size: 0.95em;
-  vertical-align: middle;
-`;
-
 // ── component ────────────────────────────────────────────────────────────────
 
 export const MochiButton = React.forwardRef(function MochiButton({
@@ -268,22 +213,6 @@ export const MochiButton = React.forwardRef(function MochiButton({
   const variant    = type === "disabled" ? "normal" : type;
   const resolvedAppearance = appearance === "drop" ? "drop" : "caps";
   const isDrop     = resolvedAppearance === "drop";
-  const labelRef   = useRef(null);
-  const isDropdown = type === "dropdown";
-
-  // Canvas-measured width of just the label text (excludes brackets + icon)
-  const labelPx = useLabelWidth(labelRef, children, !isDrop);
-
-  // For dropdown buttons the bar must also cover the chevron icon (~20px wide)
-  // so we extend the width by 20px and shift left by 10px to keep it centred
-  // under the label+icon group.
-  const barStyle = labelPx > 0 ? {
-    left:  `calc(50% - ${labelPx / 2 + (isDropdown ? 10 : 0)}px)`,
-    width: `${labelPx + (isDropdown ? 20 : 0)}px`,
-  } : {
-    left:  '15%',
-    width: '70%',
-  };
 
   return (
     <ButtonWrapper
@@ -299,19 +228,14 @@ export const MochiButton = React.forwardRef(function MochiButton({
       $appearance={resolvedAppearance}
     >
       <TextContainer>
-        {!isDrop && <Bracket $variant={variant} className="mochi-bracket-left">(</Bracket>}
-        <Label ref={labelRef} $variant={variant} $appearance={resolvedAppearance}>
-          {children}
-        </Label>
-        {isDropdown && <DropdownIcon $appearance={resolvedAppearance} />}
-        {!isDrop && <Bracket $variant={variant} className="mochi-bracket-right">)</Bracket>}
-        {!isDrop && (
-          <UnderlineBar
-            $variant={variant}
-            className="mochi-underline"
-            style={barStyle}
-          />
-        )}
+        {!isDrop && <Bracket aria-hidden="true" $variant={variant} className="mochi-bracket-left">(</Bracket>}
+        <LabelGroup>
+          <Label $variant={variant} $appearance={resolvedAppearance}>
+            {children}
+          </Label>
+          {!isDrop && <UnderlineBar $variant={variant} className="mochi-underline" />}
+        </LabelGroup>
+        {!isDrop && <Bracket aria-hidden="true" $variant={variant} className="mochi-bracket-right">)</Bracket>}
       </TextContainer>
     </ButtonWrapper>
   );

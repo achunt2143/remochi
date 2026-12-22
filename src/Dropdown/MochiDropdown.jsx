@@ -30,6 +30,7 @@ const MochiDropdown = React.forwardRef(({
   placeholder = 'Select an option…',
   disabled = false,
   maxHeight = 200,
+  'aria-label': ariaLabel,
   className = '',
   ...rest
 }, ref) => {
@@ -64,6 +65,8 @@ const MochiDropdown = React.forwardRef(({
         ].filter(Boolean).join(' ')}
         onClick={handleTrigger}
         role="combobox"
+        aria-label={ariaLabel ?? label}
+        aria-disabled={disabled || undefined}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         tabIndex={disabled ? -1 : 0}

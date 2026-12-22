@@ -13,9 +13,8 @@
  * SVG stroke and the caps' background bars to device pixels independently,
  * so at some widths and pixel ratios the stroke steps sideways where the
  * line leaves the nubbin (the same seam PopupPanel's nubbin had; see
- * PopupPanel's rounding). Here the root's length is measured, the nubbin's
- * start is rounded to an integer, and each cap's inner edge is that same
- * integer, so the bar and the stroke meet on a pixel boundary at any width.
+ * PopupPanel's rounding). CSS rounds the start once and shares it with both
+ * cap edges, even while an enclosing panel is changing width.
  *
  * The 8 corner variants are the exception: a corner nubbin (borrowed from
  * Popup) IS the end of the line rather than a bump in the middle of it —
@@ -42,7 +41,7 @@
  *   className     Extra class string
  *   style         Inline style overrides on the root element
  */
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React from 'react';
 import './NubbinDivider.scss';
 
 import { Nubbin, NUBBIN_STROKE_COLOR } from '../shared/nubbin';
@@ -112,44 +111,12 @@ const NubbinDivider = ({
   // a pixel boundary as well as the near one (which is the root's edge).
   const bar   = Math.max(1, Math.round(thickness));
 
-  // The line's measured length and where `nubbinOffset` falls along it, both
-  // in CSS px. Measured in a layout effect (so it's applied before the first
-  // paint) and again whenever the root resizes. `probe` is a zero-size
-  // child placed at `nubbinOffset`, so the browser resolves any CSS length
-  // (%, px, calc) for us instead of this parsing it.
-  const rootRef = useRef(null);
-  const probeRef = useRef(null);
-  const [measured, setMeasured] = useState(null);
-  useLayoutEffect(() => {
-    const root = rootRef.current;
-    const probe = probeRef.current;
-    if (!root || !probe) return undefined;
-    const measure = () => {
-      const r = root.getBoundingClientRect();
-      const p = probe.getBoundingClientRect();
-      const length = isHoriz ? r.width : r.height;
-      const at = isHoriz ? p.left - r.left : p.top - r.top;
-      setMeasured((m) => (m && m.length === length && m.at === at ? m : { length, at }));
-    };
-    measure();
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const ro = new ResizeObserver(measure);
-    ro.observe(root);
-    return () => ro.disconnect();
-  }, [isHoriz, nubbinOffset]);
-
-  // Where the nubbin starts along the line, as a CSS value. A corner
-  // nubbin is flush against its end (the right/bottom one uses the true end,
-  // fractional or not: it's flush against the box's corner, and the cap's
-  // inner edge is this same value, so they still share one edge). A bump
-  // sits centred on the offset, rounded to a whole pixel and kept on the
-  // line. Before the first measurement (server render) the same placement is
-  // written as a calc() so the first paint is already close.
-  let nubStart;
-  if (info.cornerSide === 'start') nubStart = 0;
-  else if (info.cornerSide === 'end') nubStart = measured ? measured.length - len : `calc(100% - ${len}px)`;
-  else if (measured) nubStart = Math.min(Math.max(Math.round(measured.at - len / 2), 0), Math.max(0, Math.round(measured.length) - len));
-  else nubStart = `calc(${nubbinOffset} - ${len / 2}px)`;
+  // Use one rounded coordinate for the nubbin and both cap ends. Let the
+  // layout engine resolve percentages even while the containing pane moves.
+  // Corner variants stay flush to the exact (possibly fractional) far edge.
+  const nubStart = info.cornerSide === 'start' ? 0
+    : info.cornerSide === 'end' ? `calc(100% - ${len}px)`
+    : 'var(--nubbin-start)';
   const px = (v) => (typeof v === 'number' ? `${v}px` : v);
   const plus = (v, n) => (typeof v === 'number' ? `${v + n}px` : `calc(${v} + ${n}px)`);
 
@@ -176,8 +143,12 @@ const NubbinDivider = ({
   const capStyle = { backgroundColor: CAP_COLOR };
 
   const rootStyle = {
+    '--nubbin-length': `${len}px`,
+    '--nubbin-center': typeof nubbinOffset === 'number' ? `${nubbinOffset}px` : nubbinOffset,
     ...style,
-    ...(isHoriz ? { height: info.h } : { width: info.w }),
+    // In a scrolling flex stack the empty root can shrink to zero while
+    // the SVG stays full size, disconnecting both ends of the stroke.
+    ...(isHoriz ? { height: info.h, minHeight: info.h } : { width: info.w, minWidth: info.w }),
   };
 
   // Each cap fades transparent → opaque via mask, from its own outer edge
@@ -194,19 +165,11 @@ const NubbinDivider = ({
   return (
     <div
       {...rest}
-      ref={rootRef}
       className={['mochi-nubbin-divider', `mochi-nubbin-divider--${orientation}`, className]
         .filter(Boolean)
         .join(' ')}
       style={rootStyle}
     >
-      <span
-        ref={probeRef}
-        aria-hidden="true"
-        className="mochi-nubbin-divider__probe"
-        style={isHoriz ? { left: nubbinOffset } : { top: nubbinOffset }}
-      />
-
       {/* Left / Top cap — runs from the line's start to the nubbin. Omitted
           for a corner nubbin anchored at this end (see showStartCap). */}
       {showStartCap && (

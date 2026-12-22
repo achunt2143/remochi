@@ -5,6 +5,7 @@ const BORDER = 2;
 
 const MochiRadioLabel = styled.label.attrs({ className: "mochi-radio-label" })`
   display: flex;
+  position: relative;
   align-items: center;
   cursor: ${({ disabled }) => (disabled ? "default" : "pointer")};
   font-size: 1.08rem;
@@ -27,6 +28,7 @@ const MochiRadioOuter = styled.span.attrs({ className: "mochi-radio-box" })`
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: ${SIZE}px;
   height: ${SIZE}px;
   border-radius: 50%;
@@ -94,7 +96,18 @@ const MochiRadioFill = styled.span.attrs({ className: "mochi-radio-fill" })`
 `;
 
 const MochiRadioInput = styled.input.attrs({ type: "radio" })`
-  display: none;
+  /* Keep native grouping, arrow navigation and form semantics. The
+     adjacent Remochi mark carries the visual focus indicator. */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+
+  &:focus-visible + ${MochiRadioOuter} {
+    outline: 2px solid var(--mochi-focus-ring, currentColor);
+    outline-offset: 3px;
+  }
 `;
 
 const CheckmarkSVG = styled.svg.attrs({ className: "mochi-radio-check" })`

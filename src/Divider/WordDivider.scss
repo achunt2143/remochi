@@ -1,0 +1,18 @@
+.remochi-word-divider {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  width: 100%;
+  color: var(--mochi-panel-text-muted, var(--mochi-text-muted));
+  font: italic .875rem/1.45 "Mochi Medium", sans-serif;
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  &::before, &::after {
+    content: '';
+    flex: 1 0 0;
+    border-block-start: 1px dotted var(--mochi-pane-edge, var(--mochi-border));
+  }
+
+  > span { min-width: 0; }
+}

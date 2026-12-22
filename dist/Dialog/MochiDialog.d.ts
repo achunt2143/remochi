@@ -1,3 +1,5 @@
+/** The card for hosts that supply their own modal layer and focus management. */
+export const DialogSurface: any;
 export default MochiDialog;
 declare function MochiDialog({ isOpen, onClose, title, children, type, onConfirm, onCancel, confirmText, cancelText, confirmType, showCloseButton, size, className, promptValue, onPromptChange, actions, tone, ...rest }: {
     [x: string]: any;

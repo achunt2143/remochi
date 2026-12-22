@@ -223,3 +223,11 @@
     padding: 0 16px max(16px, env(safe-area-inset-bottom));
   }
 }
+
+// A standalone card has a host-owned transition. The built-in overlay
+// continues to animate its own cards, including the narrow bottom sheet.
+.mochi-dialog:not(.mochi-dialog-overlay > *) {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}

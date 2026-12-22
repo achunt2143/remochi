@@ -46,6 +46,19 @@ export const MochiInput = styled.input.attrs(props => ({
     opacity: 1;
   }
 
+  /* In an existing search surface the field borrows the surrounding ink. */
+  &[data-appearance="inline"] {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    &::placeholder { color: var(--mochi-field-placeholder, currentColor); }
+  }
+
   /* Mochi dims a disabled field as a whole (InputDecorator.less) rather
      than also fading its colors, which at 40% left text unreadable. */
   &:disabled {

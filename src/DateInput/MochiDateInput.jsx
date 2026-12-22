@@ -168,6 +168,7 @@ const MochiDateInput = ({
   onChange,
   label,
   placeholder = 'Select date…',
+  'aria-label': ariaLabel,
   minDate,
   maxDate,
   disabled = false,
@@ -242,7 +243,12 @@ const MochiDateInput = ({
         onClick={open}
         style={{ cursor: disabled ? 'not-allowed' : 'pointer', minWidth: '180px' }}
         aria-haspopup="dialog"
-        aria-expanded={isOpen}
+        aria-label={ariaLabel ?? label ?? placeholder}
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          open();
+        }}
       />
 
       {/* anchorRect is the rect captured synchronously at click time so the
